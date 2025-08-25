@@ -7,28 +7,30 @@ public class Board : MonoBehaviour {
     public Color darkCol;
 
     MeshRenderer[,] squareRenderers;
+    SpriteRenderer[,] squarePieceRenderers;
+
+    [SerializeField]
+    PieceTheme pieceTheme;
+
+    public readonly int[] Square;
+
+    FenUtility.PosInfo startPosInfo;
 
 
     void Start() {
         CreateGraphicalBoard();
+        LoadPosition(FenUtility.StartPositionFEN);
     }
 
-    void DrawSquare(Color squareColor, Vector2 position) {
-        Texture2D texture2D = new(1, 1);
-        GUIStyle squareStyle = new();
-
-        texture2D.SetPixel(0, 0, squareColor);
-        texture2D.Apply();
-        squareStyle.normal.background = texture2D;
-        Rect squarePos = new Rect(position, new Vector2(1, 1));
-        GUI.Box(squarePos, GUIContent.none, squareStyle);
+    public Board() {
+        Square = new int[64];
     }
-
 
     void CreateGraphicalBoard() {
 
         Shader squareShader = Shader.Find("Unlit/Color");
         squareRenderers = new MeshRenderer[8, 8];
+        squarePieceRenderers = new SpriteRenderer[8, 8];
 
         for (int rank = 0; rank < 8; rank++) {
             for (int file = 0; file < 8; file++) {
@@ -42,7 +44,53 @@ public class Board : MonoBehaviour {
                 squareRenderers[file, rank] = square.gameObject.GetComponent<MeshRenderer>();
                 squareRenderers[file, rank].material = squareMaterial;
                 squareRenderers[file, rank].material.color = (isLightSquare) ? lightCol : darkCol;
+
+                SpriteRenderer pieceRenderer = new GameObject("Piece").AddComponent<SpriteRenderer>();
+                pieceRenderer.transform.parent = square;
+                pieceRenderer.transform.position = PositionFromCoord(file, rank);
+                pieceRenderer.transform.localScale = Vector3.one * 100 / (2000 / 6f);
+                squarePieceRenderers[file, rank] = pieceRenderer;
             }
+        }
+    }
+
+    public void LoadPosition(string fen) {
+        FenUtility.PosInfo posInfo = FenUtility.PositionFromFen(fen);
+        LoadPosition(posInfo);
+    }
+
+    public void LoadPosition(FenUtility.PosInfo posInfo) {
+        startPosInfo = posInfo;
+
+        for (int i = 0; i < 64; i++) {
+            int piece = posInfo.squares[i];
+            int pieceType = Piece.PieceType(piece);
+            //int colourIndex = Piece.IsColour(piece, Piece.White) ? WhiteIndex : BlackIndex;
+
+            if (piece != Piece.None) {
+                Square[i] = piece;
+            }
+
+        }
+        RedrawBoard();
+    }
+
+    public void MakeMove(Move move) {
+        int hold = Square[move.from];
+        Square[move.from] = Piece.None;
+        Square[move.to] = hold;
+        RedrawBoard();
+    }
+
+    public void RedrawBoard() {
+        for (int rank = 0; rank < 8; rank++) {
+            for (int file = 0; file < 8; file++) {
+                bool isLightSquare = (file + rank) % 2 != 0;
+                squareRenderers[file, rank].material.color = (isLightSquare) ? lightCol : darkCol;
+                int idx = IndexFromFileAndRank(file, rank);
+                squarePieceRenderers[file, rank].sprite = pieceTheme.GetPieceSprite(Square[idx]);
+            }
+
         }
     }
 
@@ -50,6 +98,14 @@ public class Board : MonoBehaviour {
         const string fileNames = "abcdefgh";
         //const string rankNames = "12345678";
         return fileNames[file] + "" + (rank + 1);
+    }
+
+    public Vector3 PositionFromCoord(int file, int rank, float depth = 0) {
+        return new(-3.5f + file, -3.5f + rank, depth);
+    }
+
+    public int IndexFromFileAndRank(int file, int rank) {
+        return rank * 8 + file;
     }
 
 }
