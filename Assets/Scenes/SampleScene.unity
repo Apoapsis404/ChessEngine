@@ -221,6 +221,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1702676887}
   - component: {fileID: 1702676888}
+  - component: {fileID: 1702676889}
   m_Layer: 0
   m_Name: _GameManager
   m_TagString: Untagged
@@ -255,6 +256,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4cfec305c07481743acf95569a2074b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  board: {fileID: 0}
+--- !u!114 &1702676889
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1702676886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c6ca57f4c904b74499b0883c4b72e71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  currentInput: 0
+  move:
+    moveValue: 0
   board: {fileID: 0}
 --- !u!1 &1715245890
 GameObject:

@@ -80,5 +80,4 @@ public class Player : MonoBehaviour {
             move.moveValue = 0;
         }
     }
-
 }
