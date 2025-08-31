@@ -50,15 +50,15 @@ public class Player : MonoBehaviour {
     }
 
     void HandlePieceSelection(Vector2 mousePos) {
-        if (Input.GetMouseButtonUp(0)) {
-            Debug.Log("Handle Piece Selection");
+        if (Input.GetMouseButtonDown(0)) {
+            //Debug.Log("Handle Piece Selection");
             int index = Coordinate.IndexFromMousePos(mousePos);
             //Debug.Log(index);
             if (index == -1 || board.GetPieceFromIndex(index) == 0) {
                 return;
             }
             currentInput = InputState.PieceSelected;
-            move.from = index;
+            move.moveValue = (ushort)(move.moveValue | index);
         }
     }
 
@@ -67,16 +67,17 @@ public class Player : MonoBehaviour {
     }
 
     void HandleSelectedPiece(Vector2 mousePos) {
-        if (Input.GetMouseButtonUp(0)) {
-            Debug.Log("Handle Selected Piece");
+        if (Input.GetMouseButtonDown(0)) {
+            //Debug.Log("Handle Selected Piece");
             int index = Coordinate.IndexFromMousePos(mousePos);
 
             currentInput = InputState.None;
             if (index == -1) {
                 return;
             }
-            move.to = index;
+            move.moveValue = (ushort)(move.moveValue | index << 6);
             board.MakeMove(move);
+            move.moveValue = 0;
         }
     }
 

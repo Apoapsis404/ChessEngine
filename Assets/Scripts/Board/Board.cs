@@ -76,9 +76,10 @@ public class Board : MonoBehaviour {
     }
 
     public void MakeMove(Move move) {
-        int hold = Square[move.from];
-        Square[move.from] = Piece.None;
-        Square[move.to] = hold;
+        int hold = Square[move.moveValue & Move.startSquareMask];
+        Square[move.moveValue & Move.startSquareMask] = Piece.None;
+        //Debug.Log(System.Convert.ToString((move.moveValue & Move.endSquareMask) >> 6, 2).PadLeft(16, '0'));
+        Square[(move.moveValue & Move.endSquareMask) >> 6] = hold;
         RedrawBoard();
     }
 
