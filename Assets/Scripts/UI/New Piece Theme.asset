@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: New Piece Theme
   m_EditorClassIdentifier: 
   whitePieces:
-    pawn: {fileID: 0}
-    rook: {fileID: 0}
-    knight: {fileID: 0}
-    bishop: {fileID: 0}
-    queen: {fileID: 0}
-    king: {fileID: 0}
+    pawn: {fileID: -1619118670285853577, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    rook: {fileID: 2724963404071155675, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    knight: {fileID: 3659358165985340574, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    bishop: {fileID: -5391753709267269744, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    queen: {fileID: 6835995104348828855, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    king: {fileID: -5619150752979459227, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
   blackPieces:
-    pawn: {fileID: 0}
-    rook: {fileID: 0}
-    knight: {fileID: 0}
-    bishop: {fileID: 0}
-    queen: {fileID: 0}
-    king: {fileID: 0}
+    pawn: {fileID: -4333177638012667817, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    rook: {fileID: -8043906449996607461, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    knight: {fileID: 3654758903977178377, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    bishop: {fileID: 4160703276510546385, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    queen: {fileID: 3625764785234014273, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    king: {fileID: 2581279858019328801, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}

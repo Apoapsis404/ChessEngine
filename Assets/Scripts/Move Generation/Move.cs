@@ -1,14 +1,14 @@
 using UnityEngine;
-
+[System.Serializable]
 public class Move {
 
-    readonly int from;
-    readonly int to;
-    readonly Piece piece;
+    public int from;
+    public int to;
+    //public readonly Piece piece;
 
-    public Move(int from, int to, Piece piece) {
+    public Move(int from, int to) {
         this.from = from;
         this.to = to;
-        this.piece = piece;
+        //this.piece = piece;
     }
 }

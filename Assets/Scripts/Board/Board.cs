@@ -108,5 +108,9 @@ public class Board : MonoBehaviour {
         return rank * 8 + file;
     }
 
+    public int GetPieceFromIndex(int index) {
+        return Square[index];
+    }
+
 }
 

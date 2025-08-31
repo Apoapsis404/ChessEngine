@@ -23,7 +23,7 @@ public class PieceTheme : ScriptableObject {
             case Piece.King:
                 return pieceSprites.king;
             default:
-                Debug.Log(piece);
+                //Debug.Log(piece);
                 return null;
         }
     }
