@@ -55,7 +55,7 @@ public class FenUtility {
             }
             squares = new(squarePieces);
             whiteToMove = (sections[1] == "w");
-            moveCount = 0;
+            moveCount = int.Parse(sections[5]);
         }
     }
 }

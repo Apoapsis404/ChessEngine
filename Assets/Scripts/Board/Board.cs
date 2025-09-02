@@ -12,18 +12,23 @@ public class Board : MonoBehaviour {
     [SerializeField]
     PieceTheme pieceTheme;
 
-    public readonly int[] Square;
+    public int[] Square;
+
+    BitBoard bitBoard;
+
 
     FenUtility.PosInfo startPosInfo;
 
 
-    void Start() {
+    void Start()
+    {
+        Square = new int[64];
         CreateGraphicalBoard();
         LoadPosition(FenUtility.StartPositionFEN);
+        bitBoard = new BitBoard(Square);
     }
 
     public Board() {
-        Square = new int[64];
     }
 
     void CreateGraphicalBoard() {
