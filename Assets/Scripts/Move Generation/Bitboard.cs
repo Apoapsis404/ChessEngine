@@ -1,29 +1,43 @@
 using UnityEngine;
 using System;
 
-public class BitBoard
-{
+public class BitBoard {
 
     public ulong[] pieceBB;
     public ulong occupiedBB;
     public ulong emptyBB;
 
-    public BitBoard(int[] squares)
-    {
+    public BitBoard(int[] squares) {
         pieceBB = new ulong[15];
         GetPieceBitBoard(squares);
-        occupiedBB = GetOccupiedBitBoard();
-        emptyBB = GetEmptyBitBoard();
+        GetOccupiedBitBoard();
+        GetEmptyBitBoard();
         Debug.Log(System.Convert.ToString((long)pieceBB[0], 2).PadLeft(64, '0'));
     }
 
-    void GetPieceBitBoard(int[] squares)
-    {
-        for (int i = 0; i < 64; i++)
-        {
+    public enum BitBoardSelector {
+        White = Piece.White,
+        Black = Piece.Black,
+        WhitePawn = Piece.WhitePawn,
+        BlackPawn = Piece.BlackPawn,
+        WhiteBishop = Piece.WhiteBishop,
+        BlackBishop = Piece.BlackBishop,
+        WhiteKnight = Piece.WhiteKnight,
+        BlackKnight = Piece.BlackKing,
+        WhiteRook = Piece.WhiteRook,
+        BlackRook = Piece.BlackRook,
+        WhiteQueen = Piece.WhiteQueen,
+        BlackQueen = Piece.BlackQueen,
+        WhiteKing = Piece.WhiteKing,
+        BlackKing = Piece.BlackKing,
+        Empty = 16,
+        Occupied = 17
+    };
+
+    void GetPieceBitBoard(int[] squares) {
+        for (int i = 0; i < 64; i++) {
             Debug.Log(Piece.BlackKing);
-            switch (squares[i])
-            {
+            switch (squares[i]) {
                 //King Pawn Knight Bishop Rook Queen
                 case Piece.WhiteKing:
                     pieceBB[Piece.WhiteKing] |= (ulong)0b1 << i;
@@ -63,18 +77,35 @@ public class BitBoard
                     break;
             }
         }
+        GetBlackBitBoard();
+        GetWhiteBitBoard();
+    }
+
+    void GetWhiteBitBoard() {
         pieceBB[Piece.White] = pieceBB[Piece.WhiteKing] | pieceBB[Piece.WhitePawn] | pieceBB[Piece.WhiteKnight] | pieceBB[Piece.WhiteBishop] | pieceBB[Piece.WhiteRook] | pieceBB[Piece.WhiteQueen];
+    }
+
+    void GetBlackBitBoard() {
         pieceBB[Piece.Black] = pieceBB[Piece.BlackKing] | pieceBB[Piece.BlackPawn] | pieceBB[Piece.BlackKnight] | pieceBB[Piece.BlackBishop] | pieceBB[Piece.BlackRook] | pieceBB[Piece.BlackQueen];
     }
 
-    ulong GetOccupiedBitBoard()
-    {
-        return pieceBB[Piece.White] | pieceBB[Piece.Black];
+    void GetOccupiedBitBoard() {
+        occupiedBB = pieceBB[Piece.White] | pieceBB[Piece.Black];
     }
 
-    ulong GetEmptyBitBoard()
-    {
-        return ~occupiedBB;
+    void GetEmptyBitBoard() {
+        emptyBB = ~occupiedBB;
+    }
+
+    public void MakeMove(int start, int end, int piece) {
+        //Set current position to zero (inverting mask!!)
+        pieceBB[piece] &= ~((ulong)1 << start);
+        pieceBB[piece] |= (ulong)1 << end;
+
+        GetBlackBitBoard();
+        GetWhiteBitBoard();
+        GetOccupiedBitBoard();
+        GetEmptyBitBoard();
     }
 
 }

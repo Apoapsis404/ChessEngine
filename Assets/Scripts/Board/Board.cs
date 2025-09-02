@@ -14,14 +14,17 @@ public class Board : MonoBehaviour {
 
     public int[] Square;
 
-    BitBoard bitBoard;
+    [HideInInspector]
+    public BitBoard bitBoard;
+
+    [HideInInspector]
+    public BitBoard.BitBoardSelector bitBoardSelector;
 
 
     FenUtility.PosInfo startPosInfo;
 
 
-    void Start()
-    {
+    void Start() {
         Square = new int[64];
         CreateGraphicalBoard();
         LoadPosition(FenUtility.StartPositionFEN);
@@ -81,10 +84,17 @@ public class Board : MonoBehaviour {
     }
 
     public void MakeMove(Move move) {
-        int hold = Square[move.moveValue & Move.startSquareMask];
-        Square[move.moveValue & Move.startSquareMask] = Piece.None;
+        int start = move.moveValue & Move.startSquareMask;
+        int end = (move.moveValue & Move.endSquareMask) >> 6;
+
+        int piece = Square[start];
+        bitBoard.MakeMove(start, end, piece);
+
+        int hold = Square[start];
+
+        Square[start] = Piece.None;
         //Debug.Log(System.Convert.ToString((move.moveValue & Move.endSquareMask) >> 6, 2).PadLeft(16, '0'));
-        Square[(move.moveValue & Move.endSquareMask) >> 6] = hold;
+        Square[end] = hold;
         RedrawBoard();
     }
 
@@ -95,8 +105,33 @@ public class Board : MonoBehaviour {
                 squareRenderers[file, rank].material.color = (isLightSquare) ? lightCol : darkCol;
                 int idx = IndexFromFileAndRank(file, rank);
                 squarePieceRenderers[file, rank].sprite = pieceTheme.GetPieceSprite(Square[idx]);
+                squarePieceRenderers[file, rank].transform.localScale = Vector3.one * 100 / (2000 / 6f);
             }
 
+        }
+    }
+
+    public Sprite oneSprite;
+    public Sprite zeroSprite;
+
+    public void DrawBitBoard(int pieceBBIdx) {
+        Debug.Log(pieceBBIdx);
+        ulong bb = 0;
+        if (pieceBBIdx == 16) {
+            bb = bitBoard.emptyBB;
+        } else if (pieceBBIdx == 17) {
+            bb = bitBoard.occupiedBB;
+        } else {
+            bb = bitBoard.pieceBB[pieceBBIdx];
+        }
+
+        for (int rank = 0; rank < 8; rank++) {
+            for (int file = 0; file < 8; file++) {
+                int idx = IndexFromFileAndRank(file, rank);
+                squarePieceRenderers[file, rank].sprite = ((bb >> idx) & 0b1) == 1 ? oneSprite : zeroSprite;
+                squarePieceRenderers[file, rank].transform.localScale = Vector3.one * 3;
+
+            }
         }
     }
 
