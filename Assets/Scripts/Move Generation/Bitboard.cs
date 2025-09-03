@@ -12,7 +12,6 @@ public class BitBoard {
         GetPieceBitBoard(squares);
         GetOccupiedBitBoard();
         GetEmptyBitBoard();
-        Debug.Log(System.Convert.ToString((long)pieceBB[0], 2).PadLeft(64, '0'));
     }
 
     public enum BitBoardSelector {
@@ -36,7 +35,6 @@ public class BitBoard {
 
     void GetPieceBitBoard(int[] squares) {
         for (int i = 0; i < 64; i++) {
-            Debug.Log(Piece.BlackKing);
             switch (squares[i]) {
                 //King Pawn Knight Bishop Rook Queen
                 case Piece.WhiteKing:
@@ -97,15 +95,24 @@ public class BitBoard {
         emptyBB = ~occupiedBB;
     }
 
-    public void MakeMove(int start, int end, int piece) {
-        //Set current position to zero (inverting mask!!)
-        pieceBB[piece] &= ~((ulong)1 << start);
-        pieceBB[piece] |= (ulong)1 << end;
+    public void MakeMove(Move move, int piece, int cpiece) {
+        ulong fromBB = (ulong)1 << move.GetFrom();
+        ulong toBB = (ulong)1 << move.GetTo();
+        ulong fromToBB = fromBB ^ toBB;
 
-        GetBlackBitBoard();
-        GetWhiteBitBoard();
-        GetOccupiedBitBoard();
-        GetEmptyBitBoard();
+        pieceBB[piece] ^= fromToBB;
+        pieceBB[piece & Piece.colourMask] ^= fromToBB;
+
+        if (move.IsFlag(Move.CapturesFlag)) {
+            pieceBB[cpiece] ^= toBB;
+            pieceBB[cpiece & Piece.colourMask] ^= toBB;
+            occupiedBB ^= fromBB;
+            emptyBB ^= fromBB;
+        } else {
+            occupiedBB ^= fromToBB;
+            emptyBB ^= fromToBB;
+        }
+
     }
 
 }

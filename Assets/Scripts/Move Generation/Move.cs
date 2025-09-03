@@ -1,3 +1,4 @@
+using Unity.Profiling.Memory;
 using UnityEngine;
 [System.Serializable]
 public struct Move {
@@ -5,15 +6,26 @@ public struct Move {
     public ushort moveValue;
 
     //Flags
-    public const int NoFlag = 0b0000;
-    public const int CastlingFlag = 0b0001;
-    public const int PawnTwoSquaresFlag = 0b0010;
-    public const int PawnPromotionFlag = 0b0011;
-    public const int EnPassantFlag = 0b0100;
+    public const int QuietFlag = 0b0000;
+    public const int DoublePawnPushFlag = 0b0001;
+    public const int KingCasleFlag = 0b0010;
+    public const int QueenCasleFlag = 0b0011;
+    public const int CapturesFlag = 0b0100;
+    public const int EnPassantCaptureFlag = 0b0101;
+    //public const int  = 0b0110;
+    //public const int  = 0b0111;
+    public const int KnightPromotionFlag = 0b1000;
+    public const int BishopPromotionFlag = 0b1001;
+    public const int RookPromotionFlag = 0b1010;
+    public const int QueenPromotionFlag = 0b1011;
+    public const int KnightPromotionCaptureFlag = 0b1100;
+    public const int BishopPromotionCaptureFlag = 0b1101;
+    public const int RookPromotionCaptureFlag = 0b1110;
+    public const int QueenPromotionCaptureFlag = 0b1111;
 
     //Masks
-    public const ushort startSquareMask = 0b0000000000111111;
-    public const ushort endSquareMask = 0b0000111111000000;
+    public const ushort toSquareMask = 0b0000000000111111;
+    public const ushort fromSquareMask = 0b0000111111000000;
     public const ushort flagMask = 0b1111000000000000;
 
     public Move(ushort moveValue) {
@@ -21,10 +33,41 @@ public struct Move {
     }
 
     public Move(int from, int to) {
-        this.moveValue = (ushort)(from | to << 6);
+        this.moveValue = (ushort)(to | from << 6);
     }
 
     public Move(int from, int to, int flag) {
-        this.moveValue = (ushort)(from | to << 6 | flag << 12);
+        this.moveValue = (ushort)(to | from << 6 | flag << 12);
+    }
+
+    public readonly int GetTo() {
+        return moveValue & toSquareMask;
+    }
+
+    public readonly int GetFrom() {
+        return (moveValue & fromSquareMask) >> 6;
+    }
+
+    public void SetTo(int to) {
+        moveValue &= unchecked((ushort)~0x3f);
+        moveValue |= (ushort)(to & toSquareMask);
+    }
+
+    public void SetFrom(int from) {
+        moveValue &= unchecked((ushort)~0xfc0);
+        moveValue |= (ushort)((from & 0x3f) << 6);
+    }
+
+    public readonly int GetFlags() {
+        return (moveValue & flagMask) >> 12;
+    }
+
+    public readonly bool IsFlag(int flag) {
+        return (GetFlags() & flag) != 0;
+    }
+
+    public void SetFlag(int flag) {
+        moveValue &= unchecked((ushort)~0xf000);
+        moveValue |= (ushort)(flag << 12);
     }
 }

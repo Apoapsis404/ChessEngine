@@ -17,12 +17,17 @@ public class FenUtility {
 
         public readonly bool whiteToMove;
         public readonly int moveCount;
+        public readonly uint state;
 
 
 
         public PosInfo(string fen) {
             this.fen = fen;
             int[] squarePieces = new int[64];
+            uint castling = 0;
+            uint enPassant = 0;
+
+
 
             string[] sections = fen.Split(' ');
 
@@ -55,6 +60,32 @@ public class FenUtility {
             }
             squares = new(squarePieces);
             whiteToMove = (sections[1] == "w");
+
+            //Caslting rights
+            foreach (char c in sections[2]) {
+                switch (c) {
+                    case 'K':
+                        castling |= 0b1000;
+                        break;
+                    case 'Q':
+                        castling |= 0b0100;
+                        break;
+                    case 'k':
+                        castling |= 0b0010;
+                        break;
+                    case 'q':
+                        castling |= 0b0001;
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            if (sections[3] != "-") {
+                enPassant = Coordinate.FileFromSquareName(sections[4]);
+            }
+            Debug.Log(enPassant);
+            state = (enPassant << 4) | castling;
             moveCount = int.Parse(sections[5]);
         }
     }
