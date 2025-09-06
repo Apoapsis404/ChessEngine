@@ -34,4 +34,8 @@ public class Coordinate {
         return index / 8;
     }
 
+    public static int FileFromIndex(int index) {
+        return index % 8;
+    }
+
 }

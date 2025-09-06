@@ -28,7 +28,6 @@ public class PieceTheme : ScriptableObject {
         }
     }
 
-
     [System.Serializable]
     public class PieceSprites {
         public Sprite pawn, rook, knight, bishop, queen, king;

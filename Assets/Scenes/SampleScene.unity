@@ -305,10 +305,16 @@ MonoBehaviour:
   lightCol: {r: 0.899371, g: 0.68997467, b: 0.40443406, a: 0}
   darkCol: {r: 0.42767292, g: 0.25414395, b: 0.014793668, a: 0}
   pieceTheme: {fileID: 11400000, guid: daa0546204360ad40bad13d357c40782, type: 2}
+  highlightTheme: {fileID: 11400000, guid: e4062b14fbf3c40448a5657d944c6760, type: 2}
   Square: 
-  bitBoardSelector: 8
-  oneSprite: {fileID: 8189568730387440562, guid: bcb82dcbbd0985a49a1edaf211c9ee92, type: 3}
-  zeroSprite: {fileID: 5871694701024661267, guid: bc35f8b27bbb1394791fab6e25ac3c89, type: 3}
+  moveCount: 0
+  plyCount: 0
+  whiteToMove: 0
+  stateHistory: 
+  currentState: 0
+  bitBoardSelector: 10
+  highlightType: 0
+  highlight: 0
 --- !u!4 &1715245892
 Transform:
   m_ObjectHideFlags: 0

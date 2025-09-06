@@ -14,24 +14,6 @@ public class BitBoard {
         GetEmptyBitBoard();
     }
 
-    public enum BitBoardSelector {
-        White = Piece.White,
-        Black = Piece.Black,
-        WhitePawn = Piece.WhitePawn,
-        BlackPawn = Piece.BlackPawn,
-        WhiteBishop = Piece.WhiteBishop,
-        BlackBishop = Piece.BlackBishop,
-        WhiteKnight = Piece.WhiteKnight,
-        BlackKnight = Piece.BlackKing,
-        WhiteRook = Piece.WhiteRook,
-        BlackRook = Piece.BlackRook,
-        WhiteQueen = Piece.WhiteQueen,
-        BlackQueen = Piece.BlackQueen,
-        WhiteKing = Piece.WhiteKing,
-        BlackKing = Piece.BlackKing,
-        Empty = 16,
-        Occupied = 17
-    };
 
     void GetPieceBitBoard(int[] squares) {
         for (int i = 0; i < 64; i++) {

@@ -19,6 +19,8 @@ MonoBehaviour:
     bishop: {fileID: -5391753709267269744, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
     queen: {fileID: 6835995104348828855, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
     king: {fileID: -5619150752979459227, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    redHighlight: {fileID: -5382748915138882149, guid: a50cafd45fb763f4ba2dcb0d1efce544, type: 3}
+    blueHighlight: {fileID: 6124920741474227367, guid: 4bcb507fce5034e4f86d4949ef709b43, type: 3}
   blackPieces:
     pawn: {fileID: -4333177638012667817, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
     rook: {fileID: -8043906449996607461, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
@@ -26,3 +28,5 @@ MonoBehaviour:
     bishop: {fileID: 4160703276510546385, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
     queen: {fileID: 3625764785234014273, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
     king: {fileID: 2581279858019328801, guid: 082199c588fc43340b828b6a2101f7d6, type: 3}
+    redHighlight: {fileID: -5382748915138882149, guid: a50cafd45fb763f4ba2dcb0d1efce544, type: 3}
+    blueHighlight: {fileID: 6124920741474227367, guid: 4bcb507fce5034e4f86d4949ef709b43, type: 3}

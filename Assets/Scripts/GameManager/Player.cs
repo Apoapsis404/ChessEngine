@@ -73,18 +73,21 @@ public class Player : MonoBehaviour {
             int index = Coordinate.IndexFromMousePos(mousePos);
 
             currentInput = InputState.None;
-            if (index == -1) {
+            if (index == -1 || index == move.GetFrom()) {
                 return;
             }
             move.SetTo(index);
             int from = move.GetFrom();
             int to = move.GetTo();
+            //Debug.Log(board.GetPieceFromIndex(from) == Piece.WhitePawn);
+            //Debug.Log(Coordinate.RankFromIndex(to).ToString() + ", " + Coordinate.FileFromIndex(to).ToString() + ", " + ((board.currentState & Board.enPassantFileMask) >> 4).ToString());
             if (board.Square[index] != 0) {
                 //Debug.Log("Setting Capture");
                 move.SetFlag(Move.CapturesFlag);
             } else if ((Coordinate.RankFromIndex(from) == 1 && Coordinate.RankFromIndex(to) == 3 && board.GetPieceFromIndex(from) == Piece.WhitePawn) ||
                         (Coordinate.RankFromIndex(from) == 6 && Coordinate.RankFromIndex(to) == 4 && board.GetPieceFromIndex(from) == Piece.BlackPawn)) {
                 move.SetFlag(Move.DoublePawnPushFlag);
+                Debug.Log("Setting Double Pawn Push");
             } else if (board.GetPieceFromIndex(from) == Piece.WhiteKing && from == 4 && to == 6 && board.Square[7] == Piece.WhiteRook) {
                 move.SetFlag(Move.KingCasleFlag);
             } else if (board.GetPieceFromIndex(from) == Piece.WhiteKing && from == 4 && to == 2 && board.Square[0] == Piece.WhiteRook) {
@@ -100,12 +103,14 @@ public class Player : MonoBehaviour {
             } else if ((Coordinate.RankFromIndex(to) == 7 && board.GetPieceFromIndex(from) == Piece.WhitePawn && board.Square[index] != 0) ||
                         (Coordinate.RankFromIndex(to) == 0 && board.GetPieceFromIndex(from) == Piece.BlackPawn && board.Square[index] != 0)) {
                 move.SetFlag(Move.QueenPromotionCaptureFlag);
-            } else if (board.GetPieceFromIndex(from) == Piece.WhitePawn && to == (board.currentState >> 4 & Board.enPassantFileMask)) {
+            } else if (board.GetPieceFromIndex(from) == Piece.WhitePawn && Coordinate.RankFromIndex(to) == 5 && Coordinate.FileFromIndex(to) == ((board.currentState & Board.enPassantFileMask) >> 4) - 1) {
                 move.SetFlag(Move.EnPassantCaptureFlag);
+                Debug.Log("Setting En Passant");
             } else if (board.GetPieceFromIndex(from) == Piece.BlackPawn && to == (board.currentState >> 4 & Board.enPassantFileMask)) {
                 move.SetFlag(Move.EnPassantCaptureFlag);
             }
-
+            //Debug.Log(System.Convert.ToString(move.moveValue, 2).PadLeft(16, '0'));
+            Debug.Log(move.moveValue);
             board.MakeMove(move);
             move.moveValue = 0;
             board.RedrawBoard();

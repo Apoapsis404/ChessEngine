@@ -84,7 +84,6 @@ public class FenUtility {
             if (sections[3] != "-") {
                 enPassant = Coordinate.FileFromSquareName(sections[4]);
             }
-            Debug.Log(enPassant);
             state = (enPassant << 4) | castling;
             moveCount = int.Parse(sections[5]);
         }

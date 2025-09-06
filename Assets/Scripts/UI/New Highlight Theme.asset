@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4e07e2fd307b544b85fd746312ddfa9, type: 3}
+  m_Name: New Highlight Theme
+  m_EditorClassIdentifier: 
+  highlightSpirtes:
+    redHighlight: {fileID: -5382748915138882149, guid: a50cafd45fb763f4ba2dcb0d1efce544, type: 3}
+    blueHighlight: {fileID: 6124920741474227367, guid: 4bcb507fce5034e4f86d4949ef709b43, type: 3}
+    sourceHighlight: {fileID: -7873119457559075841, guid: e23970db8e891e34290093cd53bf62b2, type: 3}

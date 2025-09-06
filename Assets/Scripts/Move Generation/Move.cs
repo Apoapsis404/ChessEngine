@@ -63,11 +63,15 @@ public struct Move {
     }
 
     public readonly bool IsFlag(int flag) {
-        return (GetFlags() & flag) != 0;
+        return ((moveValue & flagMask) >> 12) == flag;
     }
 
     public void SetFlag(int flag) {
         moveValue &= unchecked((ushort)~0xf000);
         moveValue |= (ushort)(flag << 12);
+    }
+
+    public readonly bool IsCapture() {
+        return (GetFlags() & CapturesFlag) == CapturesFlag;
     }
 }

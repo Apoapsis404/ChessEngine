@@ -9,9 +9,13 @@ public class Board : MonoBehaviour {
 
     MeshRenderer[,] squareRenderers;
     SpriteRenderer[,] squarePieceRenderers;
+    SpriteRenderer[,] highlightRenderers;
 
     [SerializeField]
     PieceTheme pieceTheme;
+
+    [SerializeField]
+    HighlightTheme highlightTheme;
 
     public int[] Square;
     public int moveCount;
@@ -23,20 +27,28 @@ public class Board : MonoBehaviour {
     public uint currentState;
 
     //Rights Masks
-    public const uint castlingRightsMask = 0b1111;
-    public const uint enPassantFileMask = 0b111;
+    public const uint castlingRightsMask = 0b00001111;
+    public const uint enPassantFileMask = 0b11110000;
 
 
     [HideInInspector]
     public BitBoard bitBoard;
 
     [HideInInspector]
-    public BitBoard.BitBoardSelector bitBoardSelector;
+    public HighlightHelper.BitBoardSelector bitBoardSelector;
 
+    [HideInInspector]
+    public HighlightHelper.HighlightType highlightType;
+
+    [HideInInspector]
+    public bool highlight = false;
+    int[] highlightSquares = new int[64];
 
     FenUtility.PosInfo startPosInfo;
 
-    List<Move> moves = new();
+    List<Move> movesHistory = new();
+
+    MoveGenerator moveGen;
 
 
     void Start() {
@@ -47,6 +59,7 @@ public class Board : MonoBehaviour {
         LoadPosition(FenUtility.StartPositionFEN);
         bitBoard = new BitBoard(Square);
         stateHistory.Add(currentState);
+        moveGen = new MoveGenerator(this);
     }
 
     public Board() {
@@ -57,6 +70,7 @@ public class Board : MonoBehaviour {
         Shader squareShader = Shader.Find("Unlit/Color");
         squareRenderers = new MeshRenderer[8, 8];
         squarePieceRenderers = new SpriteRenderer[8, 8];
+        highlightRenderers = new SpriteRenderer[8, 8];
 
         for (int rank = 0; rank < 8; rank++) {
             for (int file = 0; file < 8; file++) {
@@ -76,6 +90,13 @@ public class Board : MonoBehaviour {
                 pieceRenderer.transform.position = Coordinate.PositionFromCoord(file, rank);
                 pieceRenderer.transform.localScale = Vector3.one * 100 / (2000 / 6f);
                 squarePieceRenderers[file, rank] = pieceRenderer;
+
+                //Highlight Renderer
+                SpriteRenderer highlightRenderer = new GameObject("Empty").AddComponent<SpriteRenderer>();
+                highlightRenderer.transform.parent = square;
+                highlightRenderer.transform.position = Coordinate.PositionFromCoord(file, rank, -0.5f);
+                highlightRenderer.transform.localScale = Vector3.one * 3.1f;
+                highlightRenderers[file, rank] = highlightRenderer;
             }
         }
     }
@@ -136,14 +157,15 @@ public class Board : MonoBehaviour {
         }
 
         if (move.IsFlag(Move.DoublePawnPushFlag)) {
-            enPassantFile &= (uint)(to + (whiteToMove ? -8 : 8));
+            enPassantFile = (uint)Coordinate.FileFromIndex(to) + 1;
+            //Debug.Log("Setting En Passant File to " + enPassantFile.ToString());
         }
         currentState |= (enPassantFile << 4) | castlingRights;
         if (!whiteToMove) {
             moveCount += 1;
         }
         whiteToMove = !whiteToMove;
-        moves.Add(move);
+        movesHistory.Add(move);
         stateHistory.Add(currentState);
         //RedrawBoard();
     }
@@ -152,21 +174,57 @@ public class Board : MonoBehaviour {
 
     }
 
+
     public void RedrawBoard() {
+        if (highlight) {
+            highlightSquares = new int[64];
+            switch (highlightType) {
+                case HighlightHelper.HighlightType.Bitboard:
+                    DrawBitBoard((int)bitBoardSelector);
+                    break;
+                case HighlightHelper.HighlightType.Move:
+                    DrawMoveHighlights(moveGen);
+                    break;
+            }
+        }
+
         for (int rank = 0; rank < 8; rank++) {
             for (int file = 0; file < 8; file++) {
                 bool isLightSquare = (file + rank) % 2 != 0;
                 squareRenderers[file, rank].material.color = (isLightSquare) ? lightCol : darkCol;
                 int idx = Coordinate.IndexFromFileAndRank(file, rank);
                 squarePieceRenderers[file, rank].sprite = pieceTheme.GetPieceSprite(Square[idx]);
-                squarePieceRenderers[file, rank].transform.localScale = Vector3.one * 100 / (2000 / 6f);
+                if (highlight) {
+                    Highlight(idx, file, rank);
+                } else {
+                    highlightRenderers[file, rank].sprite = null;
+                }
             }
-
         }
     }
 
-    public Sprite oneSprite;
-    public Sprite zeroSprite;
+    void Highlight(int idx, int file, int rank) {
+        if (highlightSquares[idx] == 0) {
+            highlightRenderers[file, rank].sprite = null;
+        } else {
+            highlightRenderers[file, rank].sprite = highlightTheme.GetHighlightSprite(highlightSquares[idx]);
+        }
+    }
+
+    void DrawMoveHighlights(MoveGenerator moveGen) {
+        Debug.Log("Not implemented");
+
+        foreach (Move move in moveGen.moves) {
+            int to = move.GetTo();
+            int from = move.GetFrom();
+            highlightSquares[from] = 3;
+            if (move.IsCapture()) {
+                highlightSquares[to] = 1;
+            } else {
+                highlightSquares[to] = 2;
+            }
+        }
+    }
 
     public void DrawBitBoard(int pieceBBIdx) {
         ulong bb = 0;
@@ -181,8 +239,8 @@ public class Board : MonoBehaviour {
         for (int rank = 0; rank < 8; rank++) {
             for (int file = 0; file < 8; file++) {
                 int idx = Coordinate.IndexFromFileAndRank(file, rank);
-                squarePieceRenderers[file, rank].sprite = ((bb >> idx) & 0b1) == 1 ? oneSprite : zeroSprite;
-                squarePieceRenderers[file, rank].transform.localScale = Vector3.one * 3;
+                //highlightRenderers[file, rank].sprite = ((bb >> idx) & 0b1) == 1 ? oneSprite : zeroSprite;
+                highlightSquares[idx] = ((bb >> idx) & 0b1) == 1 ? 1 : 2;
 
             }
         }
