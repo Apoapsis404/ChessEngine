@@ -312,8 +312,9 @@ MonoBehaviour:
   whiteToMove: 0
   stateHistory: 
   currentState: 0
-  bitBoardSelector: 10
+  bitBoardSelector: 17
   highlightType: 0
+  pieceToMove: 0
   highlight: 0
 --- !u!4 &1715245892
 Transform:

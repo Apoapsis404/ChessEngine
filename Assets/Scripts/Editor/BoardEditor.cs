@@ -53,5 +53,14 @@ public class BoardEditor : Editor {
 
         EditorGUILayout.Separator();
         EditorGUILayout.LabelField("Highlight Moves", EditorStyles.boldLabel);
+
+        EditorGUI.BeginChangeCheck();
+        SerializedProperty pieceToMoveProp = serializedObject.FindProperty("pieceToMove");
+        serializedObject.Update();
+        EditorGUILayout.PropertyField(pieceToMoveProp);
+        if (EditorGUI.EndChangeCheck()) {
+            pieceToMoveProp.serializedObject.ApplyModifiedProperties();
+            board.RedrawBoard();
+        }
     }
 }

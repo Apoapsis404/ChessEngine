@@ -41,7 +41,10 @@ public class Board : MonoBehaviour {
     public HighlightHelper.HighlightType highlightType;
 
     [HideInInspector]
-    public bool highlight = false;
+    public HighlightHelper.PieceToMove pieceToMove;
+
+    [HideInInspector]
+    public bool highlight;
     int[] highlightSquares = new int[64];
 
     FenUtility.PosInfo startPosInfo;
@@ -50,6 +53,7 @@ public class Board : MonoBehaviour {
 
     MoveGenerator moveGen;
 
+    public CalculateMoveArrays calcMoveArrays;
 
     void Start() {
         Square = new int[64];
@@ -60,6 +64,8 @@ public class Board : MonoBehaviour {
         bitBoard = new BitBoard(Square);
         stateHistory.Add(currentState);
         moveGen = new MoveGenerator(this);
+        calcMoveArrays = FindFirstObjectByType<CalculateMoveArrays>();
+        highlight = false;
     }
 
     public Board() {
@@ -158,7 +164,7 @@ public class Board : MonoBehaviour {
 
         if (move.IsFlag(Move.DoublePawnPushFlag)) {
             enPassantFile = (uint)Coordinate.FileFromIndex(to) + 1;
-            //Debug.Log("Setting En Passant File to " + enPassantFile.ToString());
+            Debug.Log("Setting En Passant File to " + enPassantFile.ToString());
         }
         currentState |= (enPassantFile << 4) | castlingRights;
         if (!whiteToMove) {
@@ -167,6 +173,8 @@ public class Board : MonoBehaviour {
         whiteToMove = !whiteToMove;
         movesHistory.Add(move);
         stateHistory.Add(currentState);
+        moveGen.GenerateMoves();
+        plyCount += 1;
         //RedrawBoard();
     }
 
@@ -212,11 +220,14 @@ public class Board : MonoBehaviour {
     }
 
     void DrawMoveHighlights(MoveGenerator moveGen) {
-        Debug.Log("Not implemented");
-
         foreach (Move move in moveGen.moves) {
             int to = move.GetTo();
             int from = move.GetFrom();
+
+            if (pieceToMove != 0 && (GetPieceFromIndex(from) & Piece.pieceMask) != ((int)pieceToMove)) {
+                continue;
+            }
+
             highlightSquares[from] = 3;
             if (move.IsCapture()) {
                 highlightSquares[to] = 1;
@@ -235,11 +246,19 @@ public class Board : MonoBehaviour {
         } else {
             bb = bitBoard.pieceBB[pieceBBIdx];
         }
-
         for (int rank = 0; rank < 8; rank++) {
             for (int file = 0; file < 8; file++) {
                 int idx = Coordinate.IndexFromFileAndRank(file, rank);
-                //highlightRenderers[file, rank].sprite = ((bb >> idx) & 0b1) == 1 ? oneSprite : zeroSprite;
+                highlightSquares[idx] = ((bb >> idx) & 0b1) == 1 ? 1 : 2;
+
+            }
+        }
+    }
+
+    public void DrawBitBoard(ulong bb) {
+        for (int rank = 0; rank < 8; rank++) {
+            for (int file = 0; file < 8; file++) {
+                int idx = Coordinate.IndexFromFileAndRank(file, rank);
                 highlightSquares[idx] = ((bb >> idx) & 0b1) == 1 ? 1 : 2;
 
             }

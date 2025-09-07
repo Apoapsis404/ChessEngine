@@ -59,7 +59,9 @@ public class Player : MonoBehaviour {
             }
             move.moveValue = 0;
             currentInput = InputState.PieceSelected;
+            board.pieceToMove = (HighlightHelper.PieceToMove)(board.GetPieceFromIndex(index) & Piece.pieceMask);
             move.SetFrom(index);
+            board.RedrawBoard();
         }
     }
 
@@ -87,7 +89,7 @@ public class Player : MonoBehaviour {
             } else if ((Coordinate.RankFromIndex(from) == 1 && Coordinate.RankFromIndex(to) == 3 && board.GetPieceFromIndex(from) == Piece.WhitePawn) ||
                         (Coordinate.RankFromIndex(from) == 6 && Coordinate.RankFromIndex(to) == 4 && board.GetPieceFromIndex(from) == Piece.BlackPawn)) {
                 move.SetFlag(Move.DoublePawnPushFlag);
-                Debug.Log("Setting Double Pawn Push");
+                //Debug.Log("Setting Double Pawn Push");
             } else if (board.GetPieceFromIndex(from) == Piece.WhiteKing && from == 4 && to == 6 && board.Square[7] == Piece.WhiteRook) {
                 move.SetFlag(Move.KingCasleFlag);
             } else if (board.GetPieceFromIndex(from) == Piece.WhiteKing && from == 4 && to == 2 && board.Square[0] == Piece.WhiteRook) {
@@ -110,7 +112,6 @@ public class Player : MonoBehaviour {
                 move.SetFlag(Move.EnPassantCaptureFlag);
             }
             //Debug.Log(System.Convert.ToString(move.moveValue, 2).PadLeft(16, '0'));
-            Debug.Log(move.moveValue);
             board.MakeMove(move);
             move.moveValue = 0;
             board.RedrawBoard();

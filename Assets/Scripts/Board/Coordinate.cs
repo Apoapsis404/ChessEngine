@@ -21,6 +21,10 @@ public class Coordinate {
         return fileNames[file] + "" + (rank + 1);
     }
 
+    public static string SquareNameFromIndex(int index) {
+        return SquareNameFromCoordinate(RankFromIndex(index), FileFromIndex(index));
+    }
+
     public static Vector3 PositionFromCoord(int file, int rank, float depth = 0) {
         return new(-3.5f + file, -3.5f + rank, depth);
     }

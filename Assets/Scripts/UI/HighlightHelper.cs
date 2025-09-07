@@ -25,4 +25,14 @@ public class HighlightHelper {
         Empty = 16,
         Occupied = 17
     };
+
+    public enum PieceToMove {
+        All = 0,
+        Pawn = Piece.Pawn,
+        Bishop = Piece.Bishop,
+        Knight = Piece.Knight,
+        Rook = Piece.Rook,
+        Queen = Piece.Queen,
+        King = Piece.King,
+    };
 }
