@@ -23,7 +23,9 @@ public class HighlightHelper {
         WhiteKing = Piece.WhiteKing,
         BlackKing = Piece.BlackKing,
         Empty = 16,
-        Occupied = 17
+        Occupied = 17,
+        WhiteAttack = 18,
+        BlackAttack = 19
     };
 
     public enum PieceToMove {

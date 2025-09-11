@@ -243,6 +243,10 @@ public class Board : MonoBehaviour {
             bb = bitBoard.emptyBB;
         } else if (pieceBBIdx == 17) {
             bb = bitBoard.occupiedBB;
+        } else if (pieceBBIdx == 18) {
+            bb = bitBoard.AttackedSquareBB[0];
+        } else if (pieceBBIdx == 19) {
+            bb = bitBoard.AttackedSquareBB[1];
         } else {
             bb = bitBoard.pieceBB[pieceBBIdx];
         }

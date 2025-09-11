@@ -6,6 +6,7 @@ public class BitBoard {
     public ulong[] pieceBB;
     public ulong occupiedBB;
     public ulong emptyBB;
+    public ulong[] AttackedSquareBB = new ulong[2]; //0 = white, 1 = black
 
     public BitBoard(int[] squares) {
         pieceBB = new ulong[15];
@@ -94,6 +95,8 @@ public class BitBoard {
             occupiedBB ^= fromToBB;
             emptyBB ^= fromToBB;
         }
+
+        AttackedSquareBB[Piece.IsColour(piece, Piece.White) ? 0 : 1] &= ~pieceBB[piece & Piece.colourMask];
 
     }
 

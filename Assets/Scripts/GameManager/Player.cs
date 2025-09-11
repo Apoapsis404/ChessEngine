@@ -54,7 +54,7 @@ public class Player : MonoBehaviour {
             //Debug.Log("Handle Piece Selection");
             int index = Coordinate.IndexFromMousePos(mousePos);
             //Debug.Log(index);
-            if (index == -1 || board.GetPieceFromIndex(index) == 0) {
+            if (index == -1 || board.GetPieceFromIndex(index) == 0 || Piece.IsColour(board.GetPieceFromIndex(index), board.whiteToMove ? Piece.Black : Piece.White)) {
                 return;
             }
             move.moveValue = 0;
