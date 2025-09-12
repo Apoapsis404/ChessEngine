@@ -86,9 +86,18 @@ public class BitBoard {
         pieceBB[piece] ^= fromToBB;
         pieceBB[piece & Piece.colourMask] ^= fromToBB;
 
-        if (move.IsFlag(Move.CapturesFlag)) {
-            pieceBB[cpiece] ^= toBB;
-            pieceBB[cpiece & Piece.colourMask] ^= toBB;
+        if (move.IsCapture()) {
+            if (move.IsFlag(Move.EnPassantCaptureFlag)) {
+                int epPawnIdx = Piece.IsColour(piece, Piece.White) ? move.GetTo() - 8 : move.GetTo() + 8;
+                ulong epPawnBB = (ulong)1 << epPawnIdx;
+                pieceBB[cpiece] ^= epPawnBB;
+                pieceBB[cpiece & Piece.colourMask] ^= epPawnBB;
+                occupiedBB ^= epPawnBB | toBB;
+                emptyBB ^= epPawnBB | toBB;
+            } else {
+                pieceBB[cpiece] ^= toBB;
+                pieceBB[cpiece & Piece.colourMask] ^= toBB;
+            }
             occupiedBB ^= fromBB;
             emptyBB ^= fromBB;
         } else {

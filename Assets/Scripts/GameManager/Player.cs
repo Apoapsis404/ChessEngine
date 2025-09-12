@@ -59,7 +59,7 @@ public class Player : MonoBehaviour {
             }
             move.moveValue = 0;
             currentInput = InputState.PieceSelected;
-            board.pieceToMove = (HighlightHelper.PieceToMove)(board.GetPieceFromIndex(index) & Piece.pieceMask);
+            //board.pieceToMove = (HighlightHelper.PieceToMove)(board.GetPieceFromIndex(index) & Piece.pieceMask);
             move.SetFrom(index);
             board.RedrawBoard();
         }
@@ -107,8 +107,8 @@ public class Player : MonoBehaviour {
                 move.SetFlag(Move.QueenPromotionCaptureFlag);
             } else if (board.GetPieceFromIndex(from) == Piece.WhitePawn && Coordinate.RankFromIndex(to) == 5 && Coordinate.FileFromIndex(to) == ((board.currentState & Board.enPassantFileMask) >> 4) - 1) {
                 move.SetFlag(Move.EnPassantCaptureFlag);
-                Debug.Log("Setting En Passant");
-            } else if (board.GetPieceFromIndex(from) == Piece.BlackPawn && to == (board.currentState >> 4 & Board.enPassantFileMask)) {
+                //Debug.Log("Setting En Passant");
+            } else if (board.GetPieceFromIndex(from) == Piece.BlackPawn && Coordinate.RankFromIndex(to) == 2 && Coordinate.FileFromIndex(to) == ((board.currentState & Board.enPassantFileMask) >> 4) - 1) {
                 move.SetFlag(Move.EnPassantCaptureFlag);
             }
             //Debug.Log(System.Convert.ToString(move.moveValue, 2).PadLeft(16, '0'));

@@ -7,15 +7,24 @@ public class CalculateMoveArrays : MonoBehaviour {
     public ulong[][] pawnAttacksBB = new ulong[2][]; //0 = white, 1 = black
 
     BitBoardHelper bbHelper = new();
+    public MagicBitboard magicBitboard;
 
     void Start() {
-
+        magicBitboard = GetComponent<MagicBitboard>();
         pawnAttacksBB[0] = new ulong[64];
         pawnAttacksBB[1] = new ulong[64];
 
         CalculateKingMoves();
         CalculateKnightMoves();
         CalculatePawnAttacks();
+
+        CalculateMagicBitboards();
+        CalculateAllBishopAttacks();
+        CalculateAllRookAttacks();
+    }
+
+    public void CalculateMagicBitboards() {
+        magicBitboard.InitializeMagicBitboards();
     }
 
     ulong KingAttacks(ulong kingBB) {
@@ -67,5 +76,37 @@ public class CalculateMoveArrays : MonoBehaviour {
             pawnAttacksBB[1][i] = PawnAttacks(pawnBB, Piece.Black);
         }
     }
+
+    void CalculateAllRookAttacks() {
+        for (int square = 0; square < 64; square++) {
+            int relevantBitsCount = magicBitboard.RookBits[square];
+            int occupancyVariations = 1 << relevantBitsCount;
+
+            magicBitboard.rookAttacksBB[square] = new ulong[occupancyVariations];
+
+            for (int index = 0; index < occupancyVariations; index++) {
+                ulong occupancy = magicBitboard.GenerateOccupancy(index, relevantBitsCount, magicBitboard.rookMasks[square]);
+                int magicIndex = (int)((occupancy * magicBitboard.RookMagicsEntries[square].magic) >> (64 - relevantBitsCount));
+                magicBitboard.rookAttacksBB[square][magicIndex] = magicBitboard.RookAttack(square, occupancy);
+            }
+        }
+    }
+
+    void CalculateAllBishopAttacks() {
+        for (int square = 0; square < 64; square++) {
+            int relevantBitsCount = magicBitboard.BishopBits[square];
+            int occupancyVariations = 1 << relevantBitsCount;
+
+            magicBitboard.bishopAttacksBB[square] = new ulong[occupancyVariations];
+
+            for (int index = 0; index < occupancyVariations; index++) {
+                ulong occupancy = magicBitboard.GenerateOccupancy(index, relevantBitsCount, magicBitboard.bishopMasks[square]);
+                ulong magicIndex = (occupancy * magicBitboard.BishopMagicsEntries[square].magic) >> (64 - relevantBitsCount);
+                magicBitboard.bishopAttacksBB[square][magicIndex] = magicBitboard.BishopAttack(square, occupancy);
+            }
+        }
+    }
+
+
 
 }

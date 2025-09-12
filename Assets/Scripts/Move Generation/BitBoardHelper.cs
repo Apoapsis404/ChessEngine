@@ -19,4 +19,12 @@ public class BitBoardHelper {
         ulong epBB = (ulong)0b1 << (whiteToMove ? (file + 8 * 5) : (file + 8 * 2));
         return epBB;
     }
+
+    public static int PopCount(ulong bb) {
+        int count;
+        for (count = 0; bb != 0; count++) {
+            bb &= bb - 1; // clear the least significant bit set
+        }
+        return count;
+    }
 }

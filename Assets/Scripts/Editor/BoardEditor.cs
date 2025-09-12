@@ -10,6 +10,10 @@ public class BoardEditor : Editor {
         base.OnInspectorGUI();
         Board board = target as Board;
 
+        if (board.bitBoard == null) {
+            EditorGUILayout.HelpBox("Highlights need game to be initialized. Start a game to initialize.", MessageType.Info);
+            return;
+        }
         if (GUILayout.Button("Redraw")) {
             board.RedrawBoard();
         }
@@ -44,6 +48,19 @@ public class BoardEditor : Editor {
         if (EditorGUI.EndChangeCheck()) {
             pcProp.serializedObject.ApplyModifiedProperties();
             board.RedrawBoard();
+        }
+
+
+        if (pcProp.intValue == 20) {
+            string bitboardString = EditorGUILayout.TextField("Bitboard: ", board.bitBoardHighlight.ToString("X16"));
+            if (bitboardString != board.bitBoardHighlight.ToString("X64")) {
+                if (ulong.TryParse(bitboardString, System.Globalization.NumberStyles.HexNumber, null, out ulong result)) {
+                    board.bitBoardHighlight = result;
+                    board.RedrawBoard();
+                } else {
+                    EditorGUILayout.HelpBox("Invalid bitboard format. Please enter a valid hexadecimal string.", MessageType.Error);
+                }
+            }
         }
 
 

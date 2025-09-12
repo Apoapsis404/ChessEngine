@@ -21,6 +21,20 @@ public class Coordinate {
         return fileNames[file] + "" + (rank + 1);
     }
 
+    public static int GetIndexFromSquareName(string squareName) {
+        if (squareName.Length != 2) throw new ArgumentException("Invalid square name: " + squareName);
+        char fileChar = squareName.ToLower()[0];
+        char rankChar = squareName[1];
+
+        if (fileChar < 'a' || fileChar > 'h') throw new ArgumentException("Invalid file in square name: " + squareName);
+        if (rankChar < '1' || rankChar > '8') throw new ArgumentException("Invalid rank in square name: " + squareName);
+
+        int file = fileChar - 'a';
+        int rank = rankChar - '1';
+
+        return rank * 8 + file;
+    }
+
     public static string SquareNameFromIndex(int index) {
         return SquareNameFromCoordinate(RankFromIndex(index), FileFromIndex(index));
     }

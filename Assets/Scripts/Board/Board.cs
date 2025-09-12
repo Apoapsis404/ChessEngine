@@ -47,11 +47,14 @@ public class Board : MonoBehaviour {
     public bool highlight;
     int[] highlightSquares = new int[64];
 
+    [HideInInspector]
+    public ulong bitBoardHighlight;
+
     FenUtility.PosInfo startPosInfo;
 
     List<Move> movesHistory = new();
 
-    MoveGenerator moveGen;
+    MoveGenerator[] moveGen;
 
     public CalculateMoveArrays calcMoveArrays;
 
@@ -63,9 +66,18 @@ public class Board : MonoBehaviour {
         LoadPosition(FenUtility.StartPositionFEN);
         bitBoard = new BitBoard(Square);
         stateHistory.Add(currentState);
-        moveGen = new MoveGenerator(this);
+
         calcMoveArrays = FindFirstObjectByType<CalculateMoveArrays>();
+
+        moveGen = new MoveGenerator[2];
+        moveGen[0] = new MoveGenerator(this, true);
+        moveGen[1] = new MoveGenerator(this, false);
+
+        moveGen[0].GenerateMoves();
+        moveGen[1].GenerateMoves();
+
         highlight = false;
+
     }
 
     public Board() {
@@ -148,6 +160,11 @@ public class Board : MonoBehaviour {
         int cpiece = Square[to];
         currentState |= (uint)cpiece << 7;
 
+        if (move.IsFlag(Move.EnPassantCaptureFlag)) {
+            int epPawnIdx = whiteToMove ? to - 8 : to + 8;
+            cpiece = Square[epPawnIdx];
+            Square[epPawnIdx] = Piece.None;
+        }
         bitBoard.MakeMove(move, piece, cpiece);
 
         int hold = Square[from];
@@ -164,8 +181,9 @@ public class Board : MonoBehaviour {
 
         if (move.IsFlag(Move.DoublePawnPushFlag)) {
             enPassantFile = (uint)Coordinate.FileFromIndex(to) + 1;
-            Debug.Log("Setting En Passant File to " + enPassantFile.ToString());
         }
+
+
         currentState |= (enPassantFile << 4) | castlingRights;
         if (!whiteToMove) {
             moveCount += 1;
@@ -173,7 +191,7 @@ public class Board : MonoBehaviour {
         whiteToMove = !whiteToMove;
         movesHistory.Add(move);
         stateHistory.Add(currentState);
-        moveGen.GenerateMoves();
+        moveGen[whiteToMove ? 0 : 1].GenerateMoves();
         plyCount += 1;
         //RedrawBoard();
     }
@@ -191,7 +209,7 @@ public class Board : MonoBehaviour {
                     DrawBitBoard((int)bitBoardSelector);
                     break;
                 case HighlightHelper.HighlightType.Move:
-                    DrawMoveHighlights(moveGen);
+                    DrawMoveHighlights(moveGen[whiteToMove ? 0 : 1]);
                     break;
             }
         }
@@ -247,8 +265,10 @@ public class Board : MonoBehaviour {
             bb = bitBoard.AttackedSquareBB[0];
         } else if (pieceBBIdx == 19) {
             bb = bitBoard.AttackedSquareBB[1];
+        } else if (pieceBBIdx == 20) {
+            bb = bitBoardHighlight;
         } else {
-            bb = bitBoard.pieceBB[pieceBBIdx];
+            bb = bitBoard.pieceBB[(int)pieceBBIdx];
         }
         for (int rank = 0; rank < 8; rank++) {
             for (int file = 0; file < 8; file++) {

@@ -7,13 +7,13 @@ public class MoveGenerator {
     public List<Move> moves;
     bool whiteToMove;
     BitBoardHelper bitBoardHelper = new();
+    CalculateMoveArrays calcMoveArrays;
 
-    public MoveGenerator(Board board) {
+    public MoveGenerator(Board board, bool whiteToMove = true) {
         this.board = board;
+        calcMoveArrays = board.calcMoveArrays;
         moves = new List<Move>();
-        whiteToMove = board.whiteToMove;
-
-        GenerateMoves();
+        this.whiteToMove = whiteToMove;
     }
 
     public List<Move> GenerateMoves() {
@@ -24,6 +24,9 @@ public class MoveGenerator {
         GeneratePawnMoves();
         GenerateKingMoves();
         GenerateKnightMoves();
+        GenerateRookMoves();
+        GenerateBishopMoves();
+        GenerateQueenMoves();
         return moves;
     }
 
@@ -57,14 +60,14 @@ public class MoveGenerator {
             pawnsBB = board.bitBoard.pieceBB[Piece.WhitePawn];
             pushBB = WhitePawnsAbleToPush(board.bitBoard.emptyBB);
             doublePushBB = WhitePawnsAbleToDoublePush();
-            attacksBB = board.calcMoveArrays.pawnAttacksBB[0];
+            attacksBB = calcMoveArrays.pawnAttacksBB[0];
             promotionRank = 7;
             enPassantRank = 4;
         } else {
             pawnsBB = board.bitBoard.pieceBB[Piece.BlackPawn];
             pushBB = BlackPawnsAbleToPush(board.bitBoard.emptyBB);
             doublePushBB = BlackPawnsAbleToDoublePush();
-            attacksBB = board.calcMoveArrays.pawnAttacksBB[1];
+            attacksBB = calcMoveArrays.pawnAttacksBB[1];
             promotionRank = 0;
             enPassantRank = 3;
         }
@@ -118,11 +121,8 @@ public class MoveGenerator {
             board.bitBoard.AttackedSquareBB[whiteToMove ? 0 : 1] |= attacksBB[from] & ~board.bitBoard.pieceBB[whiteToMove ? Piece.White : Piece.Black];
 
             ulong enPassantBB = attacksBB[from] & bitBoardHelper.CalculateEnPassantBB(enPassantFile, whiteToMove);
-            if (enPassantBB != 0) {
-                Debug.Log("En Passant BB: " + Coordinate.SquareNameFromIndex(TrailingZeroCount(enPassantBB)) + " from " + Coordinate.SquareNameFromIndex(from));
-            }
             if (enPassantBB != 0 && Coordinate.RankFromIndex(from) == enPassantRank) {
-                Debug.Log("Adding en passant move");
+                //Debug.Log("Adding en passant move");
                 searches++;
                 to = TrailingZeroCount(enPassantBB);
                 Move move = new();
@@ -200,6 +200,96 @@ public class MoveGenerator {
                 movesBB &= movesBB - 1;
             }
             knightBB &= knightBB - 1;
+        }
+    }
+
+    void GenerateSlidingPieceMoves() {
+        // Rooks, Bishops, Queens
+    }
+    void GenerateRookMoves() {
+        // Rooks
+        ulong rookBB = board.bitBoard.pieceBB[whiteToMove ? Piece.WhiteRook : Piece.BlackRook];
+        if (rookBB == 0) return;
+        while (rookBB != 0) {
+            int from = TrailingZeroCount(rookBB);
+            ulong movesBB = GetRookMovesFromSquare(from) & ~board.bitBoard.pieceBB[whiteToMove ? Piece.White : Piece.Black];
+            board.bitBoard.AttackedSquareBB[whiteToMove ? 0 : 1] |= movesBB;
+
+            while (movesBB != 0) {
+                int to = TrailingZeroCount(movesBB);
+                Move move = new();
+                move.SetFrom(from);
+                move.SetTo(to);
+                if ((board.bitBoard.pieceBB[whiteToMove ? Piece.Black : Piece.White] & (ulong)0b1 << to) != 0) {
+                    move.SetFlag(Move.CapturesFlag);
+                }
+                moves.Add(move);
+                movesBB &= movesBB - 1;
+            }
+            rookBB &= rookBB - 1;
+        }
+    }
+
+    ulong GetRookMovesFromSquare(int square) {
+        MagicBitboard.MagicEntry magicEntry = calcMoveArrays.magicBitboard.RookMagicsEntries[square];
+        ulong occupancy = board.bitBoard.occupiedBB & magicEntry.mask;
+        occupancy *= magicEntry.magic;
+        occupancy >>= (64 - calcMoveArrays.magicBitboard.RookBits[square]);
+        return calcMoveArrays.magicBitboard.rookAttacksBB[square][occupancy];
+    }
+
+    void GenerateBishopMoves() {
+        // Bishops
+        ulong bishopBB = board.bitBoard.pieceBB[whiteToMove ? Piece.WhiteBishop : Piece.BlackBishop];
+        if (bishopBB == 0) return;
+        while (bishopBB != 0) {
+            int from = TrailingZeroCount(bishopBB);
+            ulong movesBB = GetBishopMovesFromSquare(from) & ~board.bitBoard.pieceBB[whiteToMove ? Piece.White : Piece.Black];
+            board.bitBoard.AttackedSquareBB[whiteToMove ? 0 : 1] |= movesBB;
+
+            while (movesBB != 0) {
+                int to = TrailingZeroCount(movesBB);
+                Move move = new();
+                move.SetFrom(from);
+                move.SetTo(to);
+                if ((board.bitBoard.pieceBB[whiteToMove ? Piece.Black : Piece.White] & (ulong)0b1 << to) != 0) {
+                    move.SetFlag(Move.CapturesFlag);
+                }
+                moves.Add(move);
+                movesBB &= movesBB - 1;
+            }
+            bishopBB &= bishopBB - 1;
+        }
+    }
+
+    ulong GetBishopMovesFromSquare(int square) {
+        MagicBitboard.MagicEntry magicEntry = calcMoveArrays.magicBitboard.BishopMagicsEntries[square];
+        ulong occupancy = board.bitBoard.occupiedBB & magicEntry.mask;
+        occupancy *= magicEntry.magic;
+        occupancy >>= (64 - calcMoveArrays.magicBitboard.BishopBits[square]);
+        return calcMoveArrays.magicBitboard.bishopAttacksBB[square][occupancy];
+    }
+
+    void GenerateQueenMoves() {
+        ulong queenBB = board.bitBoard.pieceBB[whiteToMove ? Piece.WhiteQueen : Piece.BlackQueen];
+        if (queenBB == 0) return;
+        while (queenBB != 0) {
+            int from = TrailingZeroCount(queenBB);
+            ulong movesBB = (GetRookMovesFromSquare(from) | GetBishopMovesFromSquare(from)) & ~board.bitBoard.pieceBB[whiteToMove ? Piece.White : Piece.Black];
+            board.bitBoard.AttackedSquareBB[whiteToMove ? 0 : 1] |= movesBB;
+
+            while (movesBB != 0) {
+                int to = TrailingZeroCount(movesBB);
+                Move move = new();
+                move.SetFrom(from);
+                move.SetTo(to);
+                if ((board.bitBoard.pieceBB[whiteToMove ? Piece.Black : Piece.White] & (ulong)0b1 << to) != 0) {
+                    move.SetFlag(Move.CapturesFlag);
+                }
+                moves.Add(move);
+                movesBB &= movesBB - 1;
+            }
+            queenBB &= queenBB - 1;
         }
     }
 
