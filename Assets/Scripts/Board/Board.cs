@@ -165,6 +165,10 @@ public class Board : MonoBehaviour {
             cpiece = Square[epPawnIdx];
             Square[epPawnIdx] = Piece.None;
         }
+        if (move.IsPromotion()) {
+            Debug.Log("Is promotion");
+            piece = whiteToMove ? Piece.WhiteQueen : Piece.BlackQueen;
+        }
         bitBoard.MakeMove(move, piece, cpiece);
 
         int hold = Square[from];
@@ -292,6 +296,5 @@ public class Board : MonoBehaviour {
     public int GetPieceFromIndex(int index) {
         return Square[index];
     }
-
 }
 

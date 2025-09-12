@@ -19,7 +19,6 @@ public class MoveGenerator {
     public List<Move> GenerateMoves() {
         //Debug.Log("Generating moves");
         moves.Clear();
-        whiteToMove = board.whiteToMove;
         board.bitBoard.AttackedSquareBB[whiteToMove ? 0 : 1] = 0;
         GeneratePawnMoves();
         GenerateKingMoves();
@@ -79,10 +78,9 @@ public class MoveGenerator {
             searches++;
             from = TrailingZeroCount(pushBB);
             to = whiteToMove ? from + 8 : from - 8;
-            Move move = new();
-            move.SetFrom(from);
-            move.SetTo(to);
+            var move = CreateMove(from, to);
             if (Coordinate.RankFromIndex(to) == promotionRank) {
+                Debug.Log("Adding promotion move from: " + Coordinate.SquareNameFromIndex(from) + " to: " + Coordinate.SquareNameFromIndex(to));
                 move.SetFlag(Move.QueenPromotionFlag);
                 moves.Add(move);
                 move.SetFlag(Move.RookPromotionFlag);
@@ -103,10 +101,7 @@ public class MoveGenerator {
             searches++;
             from = TrailingZeroCount(doublePushBB);
             to = whiteToMove ? from + 16 : from - 16;
-            Move move = new();
-            move.SetFrom(from);
-            move.SetTo(to);
-            move.SetFlag(Move.DoublePawnPushFlag);
+            var move = CreateMove(from, to, Move.DoublePawnPushFlag);
             moves.Add(move);
             doublePushBB &= doublePushBB - 1;
         }
@@ -125,10 +120,7 @@ public class MoveGenerator {
                 //Debug.Log("Adding en passant move");
                 searches++;
                 to = TrailingZeroCount(enPassantBB);
-                Move move = new();
-                move.SetFrom(from);
-                move.SetTo(to);
-                move.SetFlag(Move.EnPassantCaptureFlag);
+                var move = CreateMove(from, to, Move.EnPassantCaptureFlag);
                 moves.Add(move);
                 board.bitBoard.AttackedSquareBB[whiteToMove ? 0 : 1] |= enPassantBB;
             }
@@ -136,11 +128,9 @@ public class MoveGenerator {
             while (attacks != 0) {
                 searches++;
                 to = TrailingZeroCount(attacks);
-                Move move = new();
-                move.SetFrom(from);
-                move.SetTo(to);
-                move.SetFlag(Move.CapturesFlag);
+                var move = CreateMove(from, to, Move.CapturesFlag);
                 if (Coordinate.RankFromIndex(to) == promotionRank) {
+                    Debug.Log("Adding promotion captures move from: " + Coordinate.SquareNameFromIndex(from) + " to: " + Coordinate.SquareNameFromIndex(to));
                     move.SetFlag(Move.QueenPromotionCaptureFlag);
                     moves.Add(move);
                     move.SetFlag(Move.RookPromotionCaptureFlag);
@@ -163,18 +153,49 @@ public class MoveGenerator {
         ulong kingBB = board.bitBoard.pieceBB[whiteToMove ? Piece.WhiteKing : Piece.BlackKing];
         if (kingBB == 0) return;
         int from = TrailingZeroCount(kingBB);
-        ulong movesBB = kingBB & ~board.bitBoard.pieceBB[whiteToMove ? Piece.White : Piece.Black];
+        ulong movesBB = calcMoveArrays.kingMovesBB[from] & ~board.bitBoard.pieceBB[whiteToMove ? Piece.White : Piece.Black];
         board.bitBoard.AttackedSquareBB[whiteToMove ? 0 : 1] |= board.calcMoveArrays.kingMovesBB[from] & ~board.bitBoard.pieceBB[whiteToMove ? Piece.White : Piece.Black];
         while (movesBB != 0) {
             int to = TrailingZeroCount(movesBB);
-            Move move = new();
-            move.SetFrom(from);
-            move.SetTo(to);
+            var move = CreateMove(from, to);
             if ((board.bitBoard.pieceBB[whiteToMove ? Piece.Black : Piece.White] & (ulong)0b1 << to) != 0) {
                 move.SetFlag(Move.CapturesFlag);
             }
             moves.Add(move);
             movesBB &= movesBB - 1;
+        }
+
+        //Castling
+        if (whiteToMove) {
+            if ((board.currentState & Board.castlingRightsMask & 0b1000) != 0) {
+                //White king side
+                if (bitBoardHelper.CalculateCastleRights(board.bitBoard.emptyBB, board.bitBoard.AttackedSquareBB[1], true, true)) {
+                    var move = CreateMove(from, 6, Move.KingCasleFlag);
+                    moves.Add(move);
+                }
+            }
+            if ((board.currentState & Board.castlingRightsMask & 0b0100) != 0) {
+                //White queen side
+                if (bitBoardHelper.CalculateCastleRights(board.bitBoard.emptyBB, board.bitBoard.AttackedSquareBB[1], true, false)) {
+                    var move = CreateMove(from, 2, Move.QueenCasleFlag);
+                    moves.Add(move);
+                }
+            }
+        } else {
+            if ((board.currentState & Board.castlingRightsMask & 0b0010) != 0) {
+                //Black king side
+                if (bitBoardHelper.CalculateCastleRights(board.bitBoard.emptyBB, board.bitBoard.AttackedSquareBB[0], false, true)) {
+                    var move = CreateMove(from, 62, Move.KingCasleFlag);
+                    moves.Add(move);
+                }
+            }
+            if ((board.currentState & Board.castlingRightsMask & 0b0001) != 0) {
+                //Black queen side
+                if (bitBoardHelper.CalculateCastleRights(board.bitBoard.emptyBB, board.bitBoard.AttackedSquareBB[0], false, false)) {
+                    var move = CreateMove(from, 58, Move.QueenCasleFlag);
+                    moves.Add(move);
+                }
+            }
         }
     }
 
@@ -190,9 +211,7 @@ public class MoveGenerator {
 
             while (movesBB != 0) {
                 int to = TrailingZeroCount(movesBB);
-                Move move = new();
-                move.SetFrom(from);
-                move.SetTo(to);
+                var move = CreateMove(from, to);
                 if ((board.bitBoard.pieceBB[whiteToMove ? Piece.Black : Piece.White] & (ulong)0b1 << to) != 0) {
                     move.SetFlag(Move.CapturesFlag);
                 }
@@ -203,9 +222,6 @@ public class MoveGenerator {
         }
     }
 
-    void GenerateSlidingPieceMoves() {
-        // Rooks, Bishops, Queens
-    }
     void GenerateRookMoves() {
         // Rooks
         ulong rookBB = board.bitBoard.pieceBB[whiteToMove ? Piece.WhiteRook : Piece.BlackRook];
@@ -217,9 +233,7 @@ public class MoveGenerator {
 
             while (movesBB != 0) {
                 int to = TrailingZeroCount(movesBB);
-                Move move = new();
-                move.SetFrom(from);
-                move.SetTo(to);
+                var move = CreateMove(from, to);
                 if ((board.bitBoard.pieceBB[whiteToMove ? Piece.Black : Piece.White] & (ulong)0b1 << to) != 0) {
                     move.SetFlag(Move.CapturesFlag);
                 }
@@ -249,9 +263,7 @@ public class MoveGenerator {
 
             while (movesBB != 0) {
                 int to = TrailingZeroCount(movesBB);
-                Move move = new();
-                move.SetFrom(from);
-                move.SetTo(to);
+                var move = CreateMove(from, to);
                 if ((board.bitBoard.pieceBB[whiteToMove ? Piece.Black : Piece.White] & (ulong)0b1 << to) != 0) {
                     move.SetFlag(Move.CapturesFlag);
                 }
@@ -280,9 +292,7 @@ public class MoveGenerator {
 
             while (movesBB != 0) {
                 int to = TrailingZeroCount(movesBB);
-                Move move = new();
-                move.SetFrom(from);
-                move.SetTo(to);
+                var move = CreateMove(from, to);
                 if ((board.bitBoard.pieceBB[whiteToMove ? Piece.Black : Piece.White] & (ulong)0b1 << to) != 0) {
                     move.SetFlag(Move.CapturesFlag);
                 }
@@ -291,6 +301,14 @@ public class MoveGenerator {
             }
             queenBB &= queenBB - 1;
         }
+    }
+
+    public Move CreateMove(int from, int to, int flags = 0) {
+        Move move = new();
+        move.SetFrom(from);
+        move.SetTo(to);
+        move.SetFlag(flags);
+        return move;
     }
 
     public static int TrailingZeroCount(ulong value) {

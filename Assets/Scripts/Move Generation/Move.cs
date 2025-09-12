@@ -74,4 +74,8 @@ public struct Move {
     public readonly bool IsCapture() {
         return (GetFlags() & CapturesFlag) == CapturesFlag;
     }
+
+    public readonly bool IsPromotion() {
+        return (GetFlags() & 0b1000) == 0b1000;
+    }
 }

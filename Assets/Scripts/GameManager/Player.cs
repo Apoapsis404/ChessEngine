@@ -101,9 +101,11 @@ public class Player : MonoBehaviour {
             } else if ((Coordinate.RankFromIndex(to) == 7 && board.GetPieceFromIndex(from) == Piece.WhitePawn) ||
                         (Coordinate.RankFromIndex(to) == 0 && board.GetPieceFromIndex(from) == Piece.BlackPawn)) {
                 // For now always promote to queen
+                Debug.Log("Setting queen Promotion");
                 move.SetFlag(Move.QueenPromotionFlag);
             } else if ((Coordinate.RankFromIndex(to) == 7 && board.GetPieceFromIndex(from) == Piece.WhitePawn && board.Square[index] != 0) ||
                         (Coordinate.RankFromIndex(to) == 0 && board.GetPieceFromIndex(from) == Piece.BlackPawn && board.Square[index] != 0)) {
+                Debug.Log("Setting Queen Promotion Capture");
                 move.SetFlag(Move.QueenPromotionCaptureFlag);
             } else if (board.GetPieceFromIndex(from) == Piece.WhitePawn && Coordinate.RankFromIndex(to) == 5 && Coordinate.FileFromIndex(to) == ((board.currentState & Board.enPassantFileMask) >> 4) - 1) {
                 move.SetFlag(Move.EnPassantCaptureFlag);

@@ -8,6 +8,7 @@ public class BitBoard {
     public ulong emptyBB;
     public ulong[] AttackedSquareBB = new ulong[2]; //0 = white, 1 = black
 
+
     public BitBoard(int[] squares) {
         pieceBB = new ulong[15];
         GetPieceBitBoard(squares);
