@@ -36,11 +36,15 @@ public class Board : MonoBehaviour {
         moveCount = 0;
         currentState = 0;
 
+        //Timing Calcs
+        Debug.Log("Starting Timer!");
+        float now = Time.realtimeSinceStartup;
         if (readInCalcs) {
             calcMoveArrays.ReadInCalcs();
         } else {
             calcMoveArrays.Calculate();
         }
+        Debug.Log("Calcing took: " + (Time.realtimeSinceStartup - now).ToString() + " seconds!");
 
         InitializeBoard();
     }

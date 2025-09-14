@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Assertions;
 
 public class CalculateMoveArrays : MonoBehaviour {
 
@@ -6,22 +9,50 @@ public class CalculateMoveArrays : MonoBehaviour {
     public ulong[] knightMovesBB = new ulong[64];
     public ulong[][] pawnAttacksBB = new ulong[2][]; //0 = white, 1 = black
 
+    // Magic Attack bitboards
+    public ulong[][] rookAttacksBB = new ulong[64][];
+    public ulong[][] bishopAttacksBB = new ulong[64][];
+
     public ulong[] triangleInBetween = new ulong[64 * 65 / 2];
 
     BitBoardHelper bbHelper = new();
     public MagicBitboard magicBitboard;
+    SaveCalcs calcs;
 
     void Start() {
+    }
 
+    public void SaveCalcsToFile() {
+        magicBitboard = GetComponent<MagicBitboard>();
+        calcs = new(this);
+        calcs.Save();
     }
 
     public void ReadInCalcs() {
-        Debug.Log("Not implemented!");
+        magicBitboard = GetComponent<MagicBitboard>();
+        calcs = new(this);
+        List<ulong[]> loadedBB = calcs.LoadBB();
+
+        int idx = 0;
+        kingMovesBB = loadedBB[idx++];
+        knightMovesBB = loadedBB[idx++];
+        pawnAttacksBB[0] = loadedBB[idx++];
+        pawnAttacksBB[1] = loadedBB[idx++];
+
+        for (int i = 0; i < 64; i++) {
+            rookAttacksBB[i] = loadedBB[idx++];
+        }
+        for (int i = 0; i < 64; i++) {
+            bishopAttacksBB[i] = loadedBB[idx++];
+        }
+
+        triangleInBetween = loadedBB[idx];
+
+        magicBitboard.ReadEntriesAndMasks(calcs);
+
     }
 
     public void Calculate() {
-        Debug.Log("Starting Calculations");
-        float now = Time.realtimeSinceStartup;
 
         magicBitboard = GetComponent<MagicBitboard>();
         pawnAttacksBB[0] = new ulong[64];
@@ -36,7 +67,8 @@ public class CalculateMoveArrays : MonoBehaviour {
         CalculateAllRookAttacks();
 
         CalculateAllInBetween();
-        Debug.Log("Calculating took: " + now.ToString() + " seconds!");
+
+        //SaveCalcsToFile();
     }
 
     public void CalculateMagicBitboards() {
@@ -98,12 +130,12 @@ public class CalculateMoveArrays : MonoBehaviour {
             int relevantBitsCount = magicBitboard.RookBits[square];
             int occupancyVariations = 1 << relevantBitsCount;
 
-            magicBitboard.rookAttacksBB[square] = new ulong[occupancyVariations];
+            rookAttacksBB[square] = new ulong[occupancyVariations];
 
             for (int index = 0; index < occupancyVariations; index++) {
                 ulong occupancy = magicBitboard.GenerateOccupancy(index, relevantBitsCount, magicBitboard.rookMasks[square]);
                 int magicIndex = (int)((occupancy * magicBitboard.RookMagicsEntries[square].magic) >> (64 - relevantBitsCount));
-                magicBitboard.rookAttacksBB[square][magicIndex] = magicBitboard.RookAttack(square, occupancy);
+                rookAttacksBB[square][magicIndex] = magicBitboard.RookAttack(square, occupancy);
             }
         }
     }
@@ -113,12 +145,12 @@ public class CalculateMoveArrays : MonoBehaviour {
             int relevantBitsCount = magicBitboard.BishopBits[square];
             int occupancyVariations = 1 << relevantBitsCount;
 
-            magicBitboard.bishopAttacksBB[square] = new ulong[occupancyVariations];
+            bishopAttacksBB[square] = new ulong[occupancyVariations];
 
             for (int index = 0; index < occupancyVariations; index++) {
                 ulong occupancy = magicBitboard.GenerateOccupancy(index, relevantBitsCount, magicBitboard.bishopMasks[square]);
                 ulong magicIndex = (occupancy * magicBitboard.BishopMagicsEntries[square].magic) >> (64 - relevantBitsCount);
-                magicBitboard.bishopAttacksBB[square][magicIndex] = magicBitboard.BishopAttack(square, occupancy);
+                bishopAttacksBB[square][magicIndex] = magicBitboard.BishopAttack(square, occupancy);
             }
         }
     }
@@ -135,12 +167,16 @@ public class CalculateMoveArrays : MonoBehaviour {
     void CalculateAllInBetween() {
         for (int sq1 = 0; sq1 < 64; sq1++) {
             for (int sq2 = 0; sq2 < 64; sq2++) {
+                if (triangleInBetween[TriangularIndex(sq1, sq2)] != 0UL) {
+                    continue;
+                }
                 triangleInBetween[TriangularIndex(sq1, sq2)] = BitBoardHelper.InBetween(sq1, sq2);
             }
         }
     }
 
     public ulong GetInBetween(int sq1, int sq2) {
+        //Debug.Log(BitBoardHelper.InBetween(sq1, sq2).ToString("X16") + " triangle index: " + TriangularIndex(sq1, sq2).ToString() + " read between: " + triangleInBetween[TriangularIndex(sq1, sq2)].ToString("X16"));
         return triangleInBetween[TriangularIndex(sq1, sq2)];
     }
 

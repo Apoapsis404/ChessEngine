@@ -1,20 +1,27 @@
 using UnityEngine;
 using System;
-using Unity.VisualScripting;
+using UnityEngine.UI;
+using System.Collections.Generic;
 
 public class MagicBitboard : MonoBehaviour {
-
-    // Attack bitboards
-    public ulong[][] rookAttacksBB = new ulong[64][];
-    public ulong[][] bishopAttacksBB = new ulong[64][];
 
     // Masks
     public ulong[] rookMasks = new ulong[64];
     public ulong[] bishopMasks = new ulong[64];
 
+    [Serializable]
     public struct MagicEntry {
         public ulong mask;
         public ulong magic;
+
+        public MagicEntry(ulong mask, ulong magic) {
+            this.mask = mask;
+            this.magic = magic;
+        }
+
+        public override string ToString() {
+            return "Mask: " + mask.ToString() + ", magic: " + magic.ToString();
+        }
     }
 
     private System.Random _random = new System.Random();
@@ -232,6 +239,15 @@ public class MagicBitboard : MonoBehaviour {
             BishopMagicsEntries[square] = FindMagic(square, BishopBits[square], false);
             //Debug.Log("Square " + square + " Rook Magic: " + RookMagicsEntries[square].magic.ToString("X16") + " Bishop Magic: " + BishopMagicsEntries[square].magic.ToString("X16"));
         }
+    }
+
+    public void ReadEntriesAndMasks(SaveCalcs calcs) {
+        GenerateAllRookMasks();
+        GenerateAllBishopMasks();
+
+        List<MagicEntry[]> magicEntries = calcs.LoadMagics();
+        RookMagicsEntries = magicEntries[0];
+        BishopMagicsEntries = magicEntries[1];
     }
 
 }

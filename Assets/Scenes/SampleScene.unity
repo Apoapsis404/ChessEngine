@@ -274,6 +274,264 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rookMasks: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   bishopMasks: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  RookMagicsEntries:
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  BishopMagicsEntries:
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
+  - mask: 0
+    magic: 0
 --- !u!1 &1702676886
 GameObject:
   m_ObjectHideFlags: 0
@@ -415,7 +673,7 @@ MonoBehaviour:
   stateHistory: 
   currentState: 0
   calcMoveArrays: {fileID: 1153787924}
-  readInCalcs: 0
+  readInCalcs: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

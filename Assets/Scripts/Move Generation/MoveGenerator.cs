@@ -252,7 +252,7 @@ public class MoveGenerator {
         ulong occupancy = board.bitBoard.occupiedBB & magicEntry.mask;
         occupancy *= magicEntry.magic;
         occupancy >>= (64 - calcMoveArrays.magicBitboard.RookBits[square]);
-        return calcMoveArrays.magicBitboard.rookAttacksBB[square][occupancy];
+        return calcMoveArrays.rookAttacksBB[square][occupancy];
     }
 
     void GenerateBishopMoves() {
@@ -282,7 +282,7 @@ public class MoveGenerator {
         ulong occupancy = board.bitBoard.occupiedBB & magicEntry.mask;
         occupancy *= magicEntry.magic;
         occupancy >>= (64 - calcMoveArrays.magicBitboard.BishopBits[square]);
-        return calcMoveArrays.magicBitboard.bishopAttacksBB[square][occupancy];
+        return calcMoveArrays.bishopAttacksBB[square][occupancy];
     }
 
     void GenerateQueenMoves() {
