@@ -41,6 +41,24 @@ public class BitBoardHelper {
         }
     }
 
+    public static ulong InBetween(int sq1, int sq2) {
+        const ulong m1 = ulong.MaxValue;
+        const ulong a2a7 = 0x0001010101010100;
+        const ulong b2g7 = 0x0040201008040200;
+        const ulong h1b7 = 0x0002040810204080;
+        ulong btwn, line, rank, file;
+
+        btwn = (m1 << sq1) ^ (m1 << sq2);
+        file = (ulong)((sq2 & 7) - (sq1 & 7));
+        rank = (ulong)(((sq2 | 7) - sq1) >> 3);
+        line = ((file & 7UL) - 1UL) & a2a7;
+        line += 2 * ((rank & 7) - 1) >> 58;
+        line += (((rank - file) & 15) - 1) & b2g7;
+        line += (((rank + file) & 15) - 1) & h1b7;
+        line *= btwn & (ulong)-(long)btwn; // eww!
+        return line & btwn;
+    }
+
     public ulong CalculateEnPassantBB(int file, bool whiteToMove = true) {
         if (file < 0 || file > 7) return 0;
         ulong epBB = (ulong)0b1 << (whiteToMove ? (file + 8 * 5) : (file + 8 * 2));

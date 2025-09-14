@@ -6,10 +6,23 @@ public class CalculateMoveArrays : MonoBehaviour {
     public ulong[] knightMovesBB = new ulong[64];
     public ulong[][] pawnAttacksBB = new ulong[2][]; //0 = white, 1 = black
 
+    public ulong[] triangleInBetween = new ulong[64 * 65 / 2];
+
     BitBoardHelper bbHelper = new();
     public MagicBitboard magicBitboard;
 
     void Start() {
+
+    }
+
+    public void ReadInCalcs() {
+        Debug.Log("Not implemented!");
+    }
+
+    public void Calculate() {
+        Debug.Log("Starting Calculations");
+        float now = Time.realtimeSinceStartup;
+
         magicBitboard = GetComponent<MagicBitboard>();
         pawnAttacksBB[0] = new ulong[64];
         pawnAttacksBB[1] = new ulong[64];
@@ -21,6 +34,9 @@ public class CalculateMoveArrays : MonoBehaviour {
         CalculateMagicBitboards();
         CalculateAllBishopAttacks();
         CalculateAllRookAttacks();
+
+        CalculateAllInBetween();
+        Debug.Log("Calculating took: " + now.ToString() + " seconds!");
     }
 
     public void CalculateMagicBitboards() {
@@ -107,6 +123,25 @@ public class CalculateMoveArrays : MonoBehaviour {
         }
     }
 
+    public int TriangularIndex(int sq1, int sq2) {
+        int d = sq1 - sq2; //diff
+        d &= d >> 1; //only if negative
+        sq2 += d; //min
+        sq1 -= d; //max
+        sq2 *= sq2 ^ 127;
+        return (sq2 >> 1) + sq1;
+    }
 
+    void CalculateAllInBetween() {
+        for (int sq1 = 0; sq1 < 64; sq1++) {
+            for (int sq2 = 0; sq2 < 64; sq2++) {
+                triangleInBetween[TriangularIndex(sq1, sq2)] = BitBoardHelper.InBetween(sq1, sq2);
+            }
+        }
+    }
+
+    public ulong GetInBetween(int sq1, int sq2) {
+        return triangleInBetween[TriangularIndex(sq1, sq2)];
+    }
 
 }

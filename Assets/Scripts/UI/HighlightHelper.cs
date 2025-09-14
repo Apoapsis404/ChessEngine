@@ -26,7 +26,9 @@ public class HighlightHelper {
         Occupied = 17,
         WhiteAttack = 18,
         BlackAttack = 19,
-        DrawSpesificBoard = 20
+        DrawSpesificBoard = 20,
+        AttacksToBoard = 21,
+        HighlightBetween = 22
     };
 
     public enum PieceToMove {
