@@ -28,10 +28,15 @@ public class CalculateMoveArrays : MonoBehaviour {
         calcs.Save();
     }
 
-    public void ReadInCalcs() {
+    public int ReadInCalcs() {
         magicBitboard = GetComponent<MagicBitboard>();
         calcs = new(this);
         List<ulong[]> loadedBB = calcs.LoadBB();
+        if (loadedBB == null) {
+            return SaveCalcs.ReadBitboardFail;
+        }
+
+
 
         int idx = 0;
         kingMovesBB = loadedBB[idx++];
@@ -48,11 +53,15 @@ public class CalculateMoveArrays : MonoBehaviour {
 
         triangleInBetween = loadedBB[idx];
 
-        magicBitboard.ReadEntriesAndMasks(calcs);
+        if (!magicBitboard.ReadEntriesAndMasks(calcs)) {
+            return SaveCalcs.ReadMagicFail;
+        }
+
+        return 0;
 
     }
 
-    public void Calculate() {
+    public void Calculate(bool saveToFile) {
 
         magicBitboard = GetComponent<MagicBitboard>();
         pawnAttacksBB[0] = new ulong[64];
@@ -68,7 +77,9 @@ public class CalculateMoveArrays : MonoBehaviour {
 
         CalculateAllInBetween();
 
-        //SaveCalcsToFile();
+        if (saveToFile) {
+            SaveCalcsToFile();
+        }
     }
 
     public void CalculateMagicBitboards() {

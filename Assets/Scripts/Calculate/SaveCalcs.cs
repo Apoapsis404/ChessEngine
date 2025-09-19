@@ -9,6 +9,10 @@ public class SaveCalcs {
     MagicData magicData;
     CalculateMoveArrays calcMoveArrays;
 
+    //Consts
+    public const int ReadBitboardFail = 1;
+    public const int ReadMagicFail = 2;
+
     public SaveCalcs(CalculateMoveArrays calcMoveArrays) {
         savedArrays = new();
         magicData = new();
@@ -39,7 +43,9 @@ public class SaveCalcs {
         string filePath = Path.Combine(Application.persistentDataPath, "CalcedArrays.json");
         if (!File.Exists(filePath)) {
             Debug.LogWarning("Save file not found at: " + filePath);
-            throw new Exception();
+            Debug.Log("Calculating bitboards instead!");
+            return null;
+            //return new List<ulong[]>() { null };
         }
 
         string json = File.ReadAllText(filePath);

@@ -29,8 +29,9 @@ public class Board : MonoBehaviour {
 
     public CalculateMoveArrays calcMoveArrays;
     [SerializeField] bool readInCalcs = false;
+    public bool saveToFile = false;
 
-    void Start() {
+    void Awake() {
         calcMoveArrays = FindFirstObjectByType<CalculateMoveArrays>();
         Square = new int[64];
         moveCount = 0;
@@ -39,11 +40,7 @@ public class Board : MonoBehaviour {
         //Timing Calcs
         Debug.Log("Starting Timer!");
         float now = Time.realtimeSinceStartup;
-        if (readInCalcs) {
-            calcMoveArrays.ReadInCalcs();
-        } else {
-            calcMoveArrays.Calculate();
-        }
+        HandleCalcs();
         Debug.Log("Calcing took: " + (Time.realtimeSinceStartup - now).ToString() + " seconds!");
 
         InitializeBoard();
@@ -59,6 +56,17 @@ public class Board : MonoBehaviour {
         moveGen.GenerateMoves();
     }
 
+    void HandleCalcs() {
+        if (!readInCalcs) {
+            calcMoveArrays.Calculate(saveToFile);
+            return;
+        }
+
+        int ret = calcMoveArrays.ReadInCalcs();
+        if (ret != 0) {
+            calcMoveArrays.Calculate(true);
+        }
+    }
 
     public void LoadPosition(string fen) {
         FenUtility.PosInfo posInfo = FenUtility.PositionFromFen(fen);

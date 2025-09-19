@@ -9,6 +9,7 @@ public class MagicBitboard : MonoBehaviour {
     public ulong[] rookMasks = new ulong[64];
     public ulong[] bishopMasks = new ulong[64];
 
+
     [Serializable]
     public struct MagicEntry {
         public ulong mask;
@@ -241,13 +242,16 @@ public class MagicBitboard : MonoBehaviour {
         }
     }
 
-    public void ReadEntriesAndMasks(SaveCalcs calcs) {
+    public bool ReadEntriesAndMasks(SaveCalcs calcs) {
         GenerateAllRookMasks();
         GenerateAllBishopMasks();
 
         List<MagicEntry[]> magicEntries = calcs.LoadMagics();
         RookMagicsEntries = magicEntries[0];
         BishopMagicsEntries = magicEntries[1];
+
+        return true;
+
     }
 
 }
