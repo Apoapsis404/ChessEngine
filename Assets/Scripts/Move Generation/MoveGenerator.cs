@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.XR;
 
 public class MoveGenerator {
 
@@ -9,6 +10,8 @@ public class MoveGenerator {
     BitBoardHelper bitBoardHelper = new();
     CalculateMoveArrays calcMoveArrays;
     ulong[] pieceBB;
+
+    ulong checkingPieces;
 
     public MoveGenerator(Board board) {
         this.board = board;
@@ -22,6 +25,11 @@ public class MoveGenerator {
         whiteToMove = board.whiteToMove;
         board.bitBoard.AttackedSquareBB[whiteToMove ? 0 : 1] = 0;
         pieceBB = board.bitBoard.pieceBB;
+        checkingPieces = HandleCheck();
+        if (checkingPieces != 0) {
+            Debug.Log("IT IS CHECK");
+            Debug.Log(checkingPieces.ToString("X16"));
+        }
         GeneratePawnMoves();
         GenerateKingMoves();
         GenerateKnightMoves();
@@ -30,6 +38,27 @@ public class MoveGenerator {
         GenerateQueenMoves();
         return moves;
     }
+
+    //Handle Check
+    ulong HandleCheck() {
+        return (AttacksTo(board.bitBoard.occupiedBB, board.kingSquare[whiteToMove ? 0 : 1]) & pieceBB[whiteToMove ? 1 : 0]);
+    }
+
+    //Handle pins
+
+    ulong XrayRookAttacks(ulong occ, ulong blockers, int square) {
+        ulong attacks = GetRookMovesFromSquare(square, occ);
+        blockers &= attacks;
+        return attacks ^ GetRookMovesFromSquare(square, occ ^ blockers);
+    }
+
+    ulong XrayBishopAttacks(ulong occ, ulong blockers, int square) {
+        ulong attacks = GetBishopMovesFromSquare(square, occ);
+        blockers &= attacks;
+        return attacks ^ GetBishopMovesFromSquare(square, occ ^ blockers);
+    }
+
+
 
     ulong WhitePawnsAbleToPush(ulong emptyBB) {
         return bitBoardHelper.ShiftSouth(emptyBB) & pieceBB[Piece.WhitePawn];
@@ -255,6 +284,14 @@ public class MoveGenerator {
         return calcMoveArrays.rookAttacksBB[square][occupancy];
     }
 
+    ulong GetRookMovesFromSquare(int square, ulong occ) {
+        MagicBitboard.MagicEntry magicEntry = calcMoveArrays.magicBitboard.RookMagicsEntries[square];
+        ulong occupancy = occ & magicEntry.mask;
+        occupancy *= magicEntry.magic;
+        occupancy >>= (64 - calcMoveArrays.magicBitboard.RookBits[square]);
+        return calcMoveArrays.rookAttacksBB[square][occupancy];
+    }
+
     void GenerateBishopMoves() {
         // Bishops
         ulong bishopBB = pieceBB[whiteToMove ? Piece.WhiteBishop : Piece.BlackBishop];
@@ -280,6 +317,14 @@ public class MoveGenerator {
     ulong GetBishopMovesFromSquare(int square) {
         MagicBitboard.MagicEntry magicEntry = calcMoveArrays.magicBitboard.BishopMagicsEntries[square];
         ulong occupancy = board.bitBoard.occupiedBB & magicEntry.mask;
+        occupancy *= magicEntry.magic;
+        occupancy >>= (64 - calcMoveArrays.magicBitboard.BishopBits[square]);
+        return calcMoveArrays.bishopAttacksBB[square][occupancy];
+    }
+
+    ulong GetBishopMovesFromSquare(int square, ulong occ) {
+        MagicBitboard.MagicEntry magicEntry = calcMoveArrays.magicBitboard.BishopMagicsEntries[square];
+        ulong occupancy = occ & magicEntry.mask;
         occupancy *= magicEntry.magic;
         occupancy >>= (64 - calcMoveArrays.magicBitboard.BishopBits[square]);
         return calcMoveArrays.bishopAttacksBB[square][occupancy];

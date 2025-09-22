@@ -4,6 +4,7 @@ using UnityEngine;
 public class Board : MonoBehaviour {
 
     public int[] Square;
+    public int[] kingSquare;
     public int moveCount;
     public int plyCount;
     public bool whiteToMove;
@@ -34,6 +35,7 @@ public class Board : MonoBehaviour {
     void Awake() {
         calcMoveArrays = FindFirstObjectByType<CalculateMoveArrays>();
         Square = new int[64];
+        kingSquare = new int[2];
         moveCount = 0;
         currentState = 0;
 
@@ -50,10 +52,15 @@ public class Board : MonoBehaviour {
         LoadPosition(fen);
         bitBoard = new BitBoard(Square);
         stateHistory.Add(currentState);
-
+        SetKingSquares();
 
         moveGen = new MoveGenerator(this);
         moveGen.GenerateMoves();
+    }
+
+    void SetKingSquares() {
+        kingSquare[0] = MoveGenerator.TrailingZeroCount(bitBoard.pieceBB[Piece.WhiteKing]);
+        kingSquare[1] = MoveGenerator.TrailingZeroCount(bitBoard.pieceBB[Piece.BlackKing]);
     }
 
     void HandleCalcs() {
