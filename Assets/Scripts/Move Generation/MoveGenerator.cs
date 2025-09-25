@@ -12,6 +12,7 @@ public class MoveGenerator {
     ulong[] pieceBB;
 
     ulong checkingPieces;
+    bool check = false;
 
     public MoveGenerator(Board board) {
         this.board = board;
@@ -25,11 +26,16 @@ public class MoveGenerator {
         whiteToMove = board.whiteToMove;
         board.bitBoard.AttackedSquareBB[whiteToMove ? 0 : 1] = 0;
         pieceBB = board.bitBoard.pieceBB;
-        checkingPieces = HandleCheck();
-        if (checkingPieces != 0) {
+        checkingPieces = ulong.MaxValue;
+
+        if ((board.bitBoard.AttackedSquareBB[whiteToMove ? 1 : 0] & pieceBB[whiteToMove ? Piece.WhiteKing : Piece.BlackKing]) != 0) {
+            check = true;
+            checkingPieces = 0;
+            checkingPieces = HandleCheck();
             Debug.Log("IT IS CHECK");
             Debug.Log(checkingPieces.ToString("X16"));
         }
+
         GeneratePawnMoves();
         GenerateKingMoves();
         GenerateKnightMoves();
@@ -41,7 +47,21 @@ public class MoveGenerator {
 
     //Handle Check
     ulong HandleCheck() {
-        return (AttacksTo(board.bitBoard.occupiedBB, board.kingSquare[whiteToMove ? 0 : 1]) & pieceBB[whiteToMove ? 1 : 0]);
+        //return (AttacksTo(board.bitBoard.occupiedBB, board.kingSquare[whiteToMove ? 0 : 1]) & pieceBB[whiteToMove ? 1 : 0]);
+        ulong cpieces = 0;
+        int kSquare = board.kingSquare[whiteToMove ? 0 : 1];
+        ulong attacks = AttacksTo(board.bitBoard.occupiedBB, kSquare) & pieceBB[whiteToMove ? Piece.Black : Piece.White];
+
+        int attackFromSquare = TrailingZeroCount(attacks);
+
+        cpieces |= calcMoveArrays.triangleInBetween[calcMoveArrays.TriangularIndex(kSquare, attackFromSquare)];
+
+        if (attacks != 0) {
+            Debug.Log("Double Check");
+            return 0UL;
+        } 
+
+        return cpieces;
     }
 
     //Handle pins
@@ -185,7 +205,7 @@ public class MoveGenerator {
         ulong kingBB = pieceBB[whiteToMove ? Piece.WhiteKing : Piece.BlackKing];
         if (kingBB == 0) return;
         int from = TrailingZeroCount(kingBB);
-        ulong movesBB = calcMoveArrays.kingMovesBB[from] & ~pieceBB[whiteToMove ? Piece.White : Piece.Black];
+        ulong movesBB = calcMoveArrays.kingMovesBB[from] & ~pieceBB[whiteToMove ? Piece.White : Piece.Black] & checkingPieces;
         board.bitBoard.AttackedSquareBB[whiteToMove ? 0 : 1] |= board.calcMoveArrays.kingMovesBB[from] & ~pieceBB[whiteToMove ? Piece.White : Piece.Black];
         while (movesBB != 0) {
             int to = TrailingZeroCount(movesBB);
@@ -383,6 +403,17 @@ public class MoveGenerator {
             value >>= 1;
             count++;
         }
+        return count;
+    }
+
+    public int TrailingZeroCountRef(ref ulong value) {
+        if (value == 0) return 64;
+        int count = 0;
+        while ((value & 1) == 0) {
+            value >>= 1;
+            count++;
+        }
+        value &= 0b0;
         return count;
     }
 }

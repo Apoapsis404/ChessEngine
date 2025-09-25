@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour {
     public CalculateMoveArrays calcMoveArrays;
 
     void Awake() {
+        Debug.Log("σωφ");
         calcMoveArrays = FindAnyObjectByType<CalculateMoveArrays>();
 
         board = FindFirstObjectByType<Board>();

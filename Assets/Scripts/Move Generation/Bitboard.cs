@@ -16,6 +16,13 @@ public class BitBoard {
         GetEmptyBitBoard();
     }
 
+    public BitBoard(ulong[] pieceBB, ulong occupiedBB, ulong emptyBB, ulong[] AttackedSquareBB) {
+        this.pieceBB = pieceBB;
+        this.occupiedBB = occupiedBB;
+        this.emptyBB = emptyBB;
+        this.AttackedSquareBB = AttackedSquareBB;
+    }
+
 
     void GetPieceBitBoard(int[] squares) {
         for (int i = 0; i < 64; i++) {
@@ -108,6 +115,10 @@ public class BitBoard {
 
         AttackedSquareBB[Piece.IsColour(piece, Piece.White) ? 0 : 1] &= ~pieceBB[piece & Piece.colourMask];
 
+    }
+
+    void UnmakeMove(Move move) {
+        
     }
 
 }
