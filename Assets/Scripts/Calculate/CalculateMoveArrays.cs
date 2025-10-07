@@ -168,7 +168,7 @@ public class CalculateMoveArrays : MonoBehaviour {
 
     public int TriangularIndex(int sq1, int sq2) {
         int d = sq1 - sq2; //diff
-        d &= d >> 1; //only if negative
+        d &= d >> 31; //only if negative
         sq2 += d; //min
         sq1 -= d; //max
         sq2 *= sq2 ^ 127;

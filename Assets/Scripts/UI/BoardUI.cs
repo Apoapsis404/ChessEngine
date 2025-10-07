@@ -172,6 +172,7 @@ public class BoardUI : MonoBehaviour {
             bb = board.moveGen.AttacksTo(bitBoard.occupiedBB, attackedSquare);
         } else if (pieceBBIdx == 22) {
             bb = calcMoveArrays.GetInBetween(btwnSq1, btwnSq2);
+            bb |= 0b1UL << btwnSq1 | 0b1UL << btwnSq2;
         } else {
             bb = bitBoard.pieceBB[(int)pieceBBIdx];
         }
