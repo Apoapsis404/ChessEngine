@@ -667,13 +667,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Square: 
+  kingSquare: 
   moveCount: 0
   plyCount: 0
   whiteToMove: 0
   stateHistory: 
   currentState: 0
   calcMoveArrays: {fileID: 1153787924}
-  readInCalcs: 1
+  readInCalcs: 0
+  saveToFile: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

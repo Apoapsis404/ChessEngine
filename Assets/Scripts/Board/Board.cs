@@ -131,6 +131,10 @@ public class Board : MonoBehaviour {
         Square[from] = Piece.None;
         Square[to] = hold;
 
+        if (Piece.PieceType(piece) == Piece.King) {
+            kingSquare[whiteToMove ? 0 : 1] = to;
+        }
+
         //Update state
         if (move.IsFlag(Move.KingCasleFlag)) {
             castlingRights &= unchecked((uint)~0b1 << (whiteToMove ? 3 : 1));

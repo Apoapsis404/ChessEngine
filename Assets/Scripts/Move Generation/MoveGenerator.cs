@@ -12,8 +12,7 @@ public class MoveGenerator {
     ulong[] pieceBB;
 
     ulong checkingPieces;
-    bool whiteCheck = false;
-    bool blackCheck = false;
+    public bool[] check = new bool[2];
 
     public MoveGenerator(Board board) {
         this.board = board;
@@ -29,12 +28,14 @@ public class MoveGenerator {
         pieceBB = board.bitBoard.pieceBB;
         checkingPieces = ulong.MaxValue;
 
-        if ((board.bitBoard.AttackedSquareBB[whiteToMove ? 1 : 0] & pieceBB[whiteToMove ? Piece.WhiteKing : Piece.BlackKing]) != 0) {
-            check = true;
+        if ((AttacksTo(0UL, board.kingSquare[whiteToMove ? 0 : 1]) & pieceBB[whiteToMove? Piece.Black : Piece.White]) != 0) {
+            check[whiteToMove ? 0 : 1] = true;
             checkingPieces = 0;
             checkingPieces = HandleCheck();
             Debug.Log("IT IS CHECK");
-            Debug.Log(checkingPieces.ToString("X16"));
+            Debug.Log("Checking Pieces: " + checkingPieces.ToString("X16"));
+        } else {
+            check[whiteToMove ? 0 : 1] = false;
         }
 
         GeneratePawnMoves();
@@ -131,13 +132,18 @@ public class MoveGenerator {
         }
         if (pawnsBB == 0) return;
 
+        if (check[whiteToMove ? 0 : 1]) {
+            pushBB &= checkingPieces;
+            doublePushBB &= checkingPieces;  
+        }
+
         int searches = 0;
         //Single Pushes
         while (pushBB != 0) {
             searches++;
             from = TrailingZeroCount(pushBB);
             to = whiteToMove ? from + 8 : from - 8;
-            if (check && (1UL << to & checkingPieces) == 0) {
+            if (check[whiteToMove ? 0 : 1] && (1UL << to & checkingPieces) == 0) {
                 pushBB &= pushBB - 1;
                 continue;
             }
@@ -164,7 +170,7 @@ public class MoveGenerator {
             searches++;
             from = TrailingZeroCount(doublePushBB);
             to = whiteToMove ? from + 16 : from - 16;
-            if (check && (1UL << to & checkingPieces) == 0) {
+            if (check[whiteToMove ? 0 : 1] && (1UL << to & checkingPieces) == 0) {
                 doublePushBB &= doublePushBB - 1;
                 continue;
             }
@@ -191,7 +197,7 @@ public class MoveGenerator {
             while (attacks != 0) {
                 searches++;
                 to = TrailingZeroCount(attacks);
-                if (check && (1UL << to & checkingPieces) == 0) {
+                if (check[whiteToMove ? 0 : 1] && (1UL << to & checkingPieces) == 0) {
                     attacks &= attacks - 1;
                     continue;
                 }
@@ -219,7 +225,7 @@ public class MoveGenerator {
     void HandleEnPassant(int from, int enPassantRank, ulong enPassantBB) {
         //Debug.Log("Adding en passant move");
         int to = 0;
-        if (check) {
+        if (check[whiteToMove ? 0 : 1]) {
             ulong attacksToKing = AttacksTo(board.bitBoard.occupiedBB, board.kingSquare[whiteToMove ? 0 : 1]);
             int idx = Coordinate.IndexFromFileAndRank(Coordinate.FileFromIndex(from), enPassantRank);
             if (((1UL << idx) & attacksToKing) == 0) {
@@ -301,7 +307,7 @@ public class MoveGenerator {
         while (knightBB != 0) {
             int from = TrailingZeroCount(knightBB);
             ulong movesBB = board.calcMoveArrays.knightMovesBB[from] & ~pieceBB[whiteToMove ? Piece.White : Piece.Black];
-            if (check) {
+            if (check[whiteToMove ? 0 : 1]) {
                 movesBB &= checkingPieces;
             }
 
@@ -327,7 +333,7 @@ public class MoveGenerator {
         while (rookBB != 0) {
             int from = TrailingZeroCount(rookBB);
             ulong movesBB = GetRookMovesFromSquare(from) & ~pieceBB[whiteToMove ? Piece.White : Piece.Black];
-            if (check) {
+            if (check[whiteToMove ? 0 : 1]) {
                 movesBB &= checkingPieces;
             }
 
@@ -369,7 +375,7 @@ public class MoveGenerator {
         while (bishopBB != 0) {
             int from = TrailingZeroCount(bishopBB);
             ulong movesBB = GetBishopMovesFromSquare(from) & ~pieceBB[whiteToMove ? Piece.White : Piece.Black];
-            if (check) {
+            if (check[whiteToMove ? 0 : 1]) {
                 movesBB &= checkingPieces;
             }
 
@@ -416,7 +422,7 @@ public class MoveGenerator {
             while (movesBB != 0) {
                 int to = TrailingZeroCount(movesBB);
                 var move = CreateMove(from, to);
-                if ((pieceBB[whiteToMove ? Piece.Black : Piece.White] & (ulong)0b1 << to) != 0) {
+                if ((pieceBB[whiteToMove ? Piece.Black : Piece.White] & 1UL << to) != 0) {
                     move.SetFlag(Move.CapturesFlag);
                 }
                 moves.Add(move);
@@ -443,6 +449,23 @@ public class MoveGenerator {
             | (GetRookMovesFromSquare(square) & rooksQueens);
     }
 
+    bool AttackedByColor(ulong occ, int square, int color) {
+        Debug.Log(occ.ToString("X16") + " " + square.ToString() + " " + color.ToString());
+        ulong pawns = pieceBB[color | Piece.Pawn];
+        if ((calcMoveArrays.pawnAttacksBB[color == Piece.White ? 1 : 0][square] & pawns) != 0) return true;
+        ulong knights = pieceBB[color | Piece.Knight];
+        if ((calcMoveArrays.knightMovesBB[square] & knights) != 0) return true;
+        ulong kings = pieceBB[color | Piece.King];
+        if ((calcMoveArrays.kingMovesBB[square] & kings) != 0) return true;
+        ulong rooks = pieceBB[color | Piece.Rook];
+        if ((calcMoveArrays.rookAttacksBB[square][occ] & rooks) != 0) return true;
+        ulong bishops = pieceBB[color | Piece.Bishop];
+        if ((calcMoveArrays.bishopAttacksBB[square][occ] & bishops) != 0) return true;
+        ulong queens = pieceBB[color | Piece.Queen];
+        if ((calcMoveArrays.bishopAttacksBB[square][occ] | calcMoveArrays.rookAttacksBB[square][occ] & queens) != 0) return true;
+        return false;
+    }
+
     public Move CreateMove(int from, int to, int flags = 0) {
         Move move = new();
         move.SetFrom(from);
@@ -458,17 +481,6 @@ public class MoveGenerator {
             value >>= 1;
             count++;
         }
-        return count;
-    }
-
-    public int TrailingZeroCountRef(ref ulong value) {
-        if (value == 0) return 64;
-        int count = 0;
-        while ((value & 1) == 0) {
-            value >>= 1;
-            count++;
-        }
-        value &= 0b0;
         return count;
     }
 }
