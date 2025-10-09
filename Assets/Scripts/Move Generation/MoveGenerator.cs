@@ -13,6 +13,7 @@ public class MoveGenerator {
 
     ulong checkingPieces;
     public bool[] check = new bool[2];
+    bool doubleCheck;
 
     public MoveGenerator(Board board) {
         this.board = board;
@@ -28,16 +29,17 @@ public class MoveGenerator {
         pieceBB = board.bitBoard.pieceBB;
         checkingPieces = ulong.MaxValue;
 
-        if ((AttacksTo(0UL, board.kingSquare[whiteToMove ? 0 : 1]) & pieceBB[whiteToMove? Piece.Black : Piece.White]) != 0) {
+        check[0] = false;
+        check[1] = false;
+        doubleCheck = false;
+
+        if ((AttacksTo(0UL, board.kingSquare[whiteToMove ? 0 : 1]) & pieceBB[whiteToMove ? Piece.Black : Piece.White]) != 0) {
             check[whiteToMove ? 0 : 1] = true;
             checkingPieces = 0;
             checkingPieces = HandleCheck();
             Debug.Log("IT IS CHECK");
             Debug.Log("Checking Pieces: " + checkingPieces.ToString("X16"));
-        } else {
-            check[whiteToMove ? 0 : 1] = false;
         }
-
         GeneratePawnMoves();
         GenerateKingMoves();
         GenerateKnightMoves();
@@ -53,7 +55,7 @@ public class MoveGenerator {
         ulong cpieces = 0;
         int kSquare = board.kingSquare[whiteToMove ? 0 : 1];
         ulong attacks = AttacksTo(board.bitBoard.occupiedBB, kSquare) & pieceBB[whiteToMove ? Piece.Black : Piece.White];
-        Debug.Log("Attacks to king: " + attacks.ToString("X16"));
+        //Debug.Log("Attacks to king: " + attacks.ToString("X16"));
         int attackFromSquare = TrailingZeroCount(attacks);
 
         Debug.Log("King square: " + kSquare.ToString() + " Attack Square: " + attackFromSquare.ToString());
@@ -62,11 +64,12 @@ public class MoveGenerator {
         cpieces |= attacks;
 
         attacks &= attacks - 1;
-        Debug.Log("Attacks after finding first: " + attacks.ToString("X16"));
+        //Debug.Log("Attacks after finding first: " + attacks.ToString("X16"));
 
         //If there are remaining attacks it is a double check and only king moves are allowed
         if (attacks != 0) {
             Debug.Log("Double Check");
+            doubleCheck = true;
             return 0UL;
         }
 
@@ -132,18 +135,13 @@ public class MoveGenerator {
         }
         if (pawnsBB == 0) return;
 
-        if (check[whiteToMove ? 0 : 1]) {
-            pushBB &= checkingPieces;
-            doublePushBB &= checkingPieces;  
-        }
-
         int searches = 0;
         //Single Pushes
         while (pushBB != 0) {
             searches++;
             from = TrailingZeroCount(pushBB);
             to = whiteToMove ? from + 8 : from - 8;
-            if (check[whiteToMove ? 0 : 1] && (1UL << to & checkingPieces) == 0) {
+            if (check[whiteToMove ? 0 : 1] && ((1UL << to) & checkingPieces) == 0) {
                 pushBB &= pushBB - 1;
                 continue;
             }
@@ -170,7 +168,7 @@ public class MoveGenerator {
             searches++;
             from = TrailingZeroCount(doublePushBB);
             to = whiteToMove ? from + 16 : from - 16;
-            if (check[whiteToMove ? 0 : 1] && (1UL << to & checkingPieces) == 0) {
+            if (check[whiteToMove ? 0 : 1] && ((1UL << to) & checkingPieces) == 0) {
                 doublePushBB &= doublePushBB - 1;
                 continue;
             }
@@ -194,13 +192,17 @@ public class MoveGenerator {
                 HandleEnPassant(from, enPassantRank, enPassantBB);
             }
 
+            if (check[whiteToMove ? 0 : 1]) {
+                attacks &= checkingPieces;
+            }
+
             while (attacks != 0) {
                 searches++;
                 to = TrailingZeroCount(attacks);
-                if (check[whiteToMove ? 0 : 1] && (1UL << to & checkingPieces) == 0) {
+                /* if (check[whiteToMove ? 0 : 1] && (1UL << to & checkingPieces) == 0) {
                     attacks &= attacks - 1;
                     continue;
-                }
+                } */
                 var move = CreateMove(from, to, Move.CapturesFlag);
                 if (Coordinate.RankFromIndex(to) == promotionRank) {
                     Debug.Log("Adding promotion captures move from: " + Coordinate.SquareNameFromIndex(from) + " to: " + Coordinate.SquareNameFromIndex(to));
@@ -249,8 +251,13 @@ public class MoveGenerator {
         if (kingBB == 0) return;
         int from = TrailingZeroCount(kingBB);
         ulong movesBB = calcMoveArrays.kingMovesBB[from] & ~pieceBB[pieceColor];
-        //movesBB &= checkingPieces;
-        movesBB &= ~board.bitBoard.AttackedSquareBB[whiteToMove ? 1 : 0];
+        if (check[whiteToMove ? 0 : 1]) {
+            if (doubleCheck) {
+                movesBB ^= checkingPieces;
+            } else {
+                movesBB &= checkingPieces;
+            }
+        }
 
         Debug.Log("King moves bitboard: " + movesBB.ToString("X16"));
 
@@ -258,6 +265,13 @@ public class MoveGenerator {
         board.bitBoard.AttackedSquareBB[whiteToMove ? 0 : 1] |= board.calcMoveArrays.kingMovesBB[from] & ~pieceBB[whiteToMove ? Piece.White : Piece.Black];
         while (movesBB != 0) {
             int to = TrailingZeroCount(movesBB);
+
+            if ((AttacksTo(0UL, to) & pieceBB[whiteToMove ? Piece.Black : Piece.White]) != 0) {
+                Debug.Log("Square attacked: " + Coordinate.SquareNameFromIndex(to));
+                movesBB &= movesBB - 1;
+                continue;
+            }
+
             var move = CreateMove(from, to);
             if ((pieceBB[whiteToMove ? Piece.Black : Piece.White] & (ulong)0b1 << to) != 0) {
                 move.SetFlag(Move.CapturesFlag);
