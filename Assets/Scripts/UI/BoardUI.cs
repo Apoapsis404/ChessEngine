@@ -5,6 +5,7 @@ public class BoardUI : MonoBehaviour {
     [SerializeField]
     GameManager gameManager;
 
+    [SerializeField]
     public Board board;
 
     public BitBoard bitBoard;
@@ -49,8 +50,6 @@ public class BoardUI : MonoBehaviour {
     void Start() {
 
         gameManager = FindFirstObjectByType<GameManager>();
-
-        board = FindFirstObjectByType<Board>();
 
         whiteToMove = board.whiteToMove;
         bitBoard = board.bitBoard;

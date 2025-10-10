@@ -577,9 +577,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4cfec305c07481743acf95569a2074b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  board: {fileID: 1715245894}
   boardUI: {fileID: 1715245893}
   calcMoveArrays: {fileID: 1153787924}
+  readInCalcs: 0
+  saveToFile: 0
 --- !u!114 &1702676889
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -604,7 +605,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1715245892}
-  - component: {fileID: 1715245894}
   - component: {fileID: 1715245893}
   m_Layer: 0
   m_Name: BoardManager
@@ -641,7 +641,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameManager: {fileID: 1702676888}
-  board: {fileID: 1715245894}
   lightCol: {r: 0.8980392, g: 0.6901961, b: 0.40392157, a: 0}
   darkCol: {r: 0.42745098, g: 0.25490198, b: 0.015686275, a: 0}
   pieceTheme: {fileID: 11400000, guid: daa0546204360ad40bad13d357c40782, type: 2}
@@ -654,28 +653,6 @@ MonoBehaviour:
   attackedSquare: 0
   btwnSq1: 0
   btwnSq2: 63
---- !u!114 &1715245894
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1715245890}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 54781d206e3ae324681a4bad25ad33b4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Square: 
-  kingSquare: 
-  moveCount: 0
-  plyCount: 0
-  whiteToMove: 0
-  stateHistory: 
-  currentState: 0
-  calcMoveArrays: {fileID: 1153787924}
-  readInCalcs: 1
-  saveToFile: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Board : MonoBehaviour {
+public class Board {
 
     public int[] Square;
     public int[] kingSquare;
@@ -30,21 +30,14 @@ public class Board : MonoBehaviour {
     public MoveGenerator moveGen;
 
     public CalculateMoveArrays calcMoveArrays;
-    [SerializeField] bool readInCalcs = false;
-    public bool saveToFile = false;
 
-    void Awake() {
-        calcMoveArrays = FindFirstObjectByType<CalculateMoveArrays>();
+    public Board() {
         Square = new int[64];
         kingSquare = new int[2];
         moveCount = 0;
         currentState = 0;
 
         //Timing Calcs
-        Debug.Log("Starting Timer!");
-        float now = Time.realtimeSinceStartup;
-        HandleCalcs();
-        Debug.Log("Calcing took: " + (Time.realtimeSinceStartup - now).ToString() + " seconds!");
 
         InitializeBoard();
     }
@@ -54,9 +47,6 @@ public class Board : MonoBehaviour {
         bitBoard = new BitBoard(Square);
         stateHistory.Add(currentState);
         SetKingSquares();
-
-        moveGen = new MoveGenerator(this);
-        moveGen.GenerateMoves();
     }
 
     void SetKingSquares() {
@@ -64,17 +54,6 @@ public class Board : MonoBehaviour {
         kingSquare[1] = MoveGenerator.TrailingZeroCount(bitBoard.pieceBB[Piece.BlackKing]);
     }
 
-    void HandleCalcs() {
-        if (!readInCalcs) {
-            calcMoveArrays.Calculate(saveToFile);
-            return;
-        }
-
-        int ret = calcMoveArrays.ReadInCalcs();
-        if (ret != 0) {
-            calcMoveArrays.Calculate(true);
-        }
-    }
 
     public void LoadPosition(string fen) {
         FenUtility.PosInfo posInfo = FenUtility.PositionFromFen(fen);
