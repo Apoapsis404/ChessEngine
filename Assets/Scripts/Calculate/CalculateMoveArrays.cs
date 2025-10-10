@@ -1,8 +1,7 @@
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Assertions;
 
+[RequireComponent(typeof(MagicBitboard))]
 public class CalculateMoveArrays : MonoBehaviour {
 
     public ulong[] kingMovesBB = new ulong[64];

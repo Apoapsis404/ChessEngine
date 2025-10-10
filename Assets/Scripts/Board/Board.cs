@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using UnityEngine;
 
 public class Board {
@@ -31,17 +32,19 @@ public class Board {
 
     public CalculateMoveArrays calcMoveArrays;
 
-    public Board(string fen = FenUtility.StartPositionFEN) {
-        Square = new int[64];
-        kingSquare = new int[2];
-        moveCount = 0;
-        currentState = 0;
-
-        InitializeBoard(fen);
+    public Board(string fen = FenUtility.StartPositionFEN, bool init = true) {
+        if (init) {
+            Square = new int[64];
+            kingSquare = new int[2];
+            moveCount = 0;
+            currentState = 0;
+            InitializeBoard(fen);
+        }
     }
 
     public void InitializeBoard(string fen = FenUtility.StartPositionFEN) {
         LoadPosition(fen);
+        movesHistory = new List<Move>();
         bitBoard = new BitBoard(Square);
         stateHistory.Add(currentState);
         SetKingSquares();
@@ -144,15 +147,18 @@ public class Board {
     }
 
     public Board Copy() {
-        Board newBoard = new() {
+        Board newBoard = new(FenUtility.StartPositionFEN, false) {
             Square = (int[])Square.Clone(),
             kingSquare = (int[])kingSquare.Clone(),
             stateHistory = new List<uint>(stateHistory),
             currentState = currentState,
-            bitBoard = bitBoard.Copy()
+            bitBoard = bitBoard.Copy(),
+            calcMoveArrays = calcMoveArrays,
+            whiteToMove = whiteToMove
         };
         newBoard.moveGen = new MoveGenerator(newBoard);
-        newBoard.movesHistory = new List<Move>(movesHistory);
+        newBoard.movesHistory = movesHistory;
+        newBoard.moveCount = moveCount;
         return newBoard;
     }
 

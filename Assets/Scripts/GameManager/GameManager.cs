@@ -32,7 +32,6 @@ public class GameManager : MonoBehaviour {
     void Start() {
         boardUI.board = board;
         boardUI.bitBoard = board.bitBoard;
-
         board.moveGen = new MoveGenerator(board);
         board.moveGen.GenerateMoves();
     }
