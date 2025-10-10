@@ -10,12 +10,17 @@ public class GameManager : MonoBehaviour {
     [SerializeField] bool readInCalcs = false;
     public bool saveToFile = false;
 
+    public bool customStartPos = false;
+    public string fen;
+
     void Awake() {
         Debug.Log("σωφ");
         calcMoveArrays = FindAnyObjectByType<CalculateMoveArrays>();
-
-        board = new Board();
-
+        if (customStartPos) {
+            board = new Board(fen);
+        } else {
+            board = new Board();
+        }
         Debug.Log("Starting Timer!");
         float now = Time.realtimeSinceStartup;
         HandleCalcs();

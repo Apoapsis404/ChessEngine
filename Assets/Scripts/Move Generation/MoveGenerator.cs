@@ -21,7 +21,6 @@ public class MoveGenerator {
     }
 
     public List<Move> GenerateMoves() {
-        Debug.Log("Generating moves");
         moves.Clear();
 
         if (board.GetHalfMoveClock(board.currentState) >= 100) {
@@ -38,13 +37,11 @@ public class MoveGenerator {
         check[1] = false;
 
         pins = GetPinBB(whiteToMove ? board.kingSquare[0] : board.kingSquare[1]);
-        Debug.Log("Pins: " + pins.ToString("X16"));
 
         if ((AttacksTo(0UL, board.kingSquare[whiteToMove ? 0 : 1]) & pieceBB[whiteToMove ? Piece.Black : Piece.White]) != 0) {
             check[whiteToMove ? 0 : 1] = true;
             checkingPieces = 0;
             checkingPieces = HandleCheck();
-            Debug.Log("IT IS CHECK");
         }
         GeneratePawnMoves();
         GenerateKingMoves();
@@ -63,8 +60,6 @@ public class MoveGenerator {
         ulong attacks = AttacksTo(board.bitBoard.occupiedBB, kSquare) & pieceBB[whiteToMove ? Piece.Black : Piece.White];
         //Debug.Log("Attacks to king: " + attacks.ToString("X16"));
         int attackFromSquare = TrailingZeroCount(attacks);
-
-        Debug.Log("King square: " + kSquare.ToString() + " Attack Square: " + attackFromSquare.ToString());
 
         cpieces |= calcMoveArrays.triangleInBetween[calcMoveArrays.TriangularIndex(kSquare, attackFromSquare)];
         //cpieces |= attacks;
@@ -147,7 +142,6 @@ public class MoveGenerator {
             newPin |= XrayBishopAttacks(occ, enemyPieces, from);
             pinBB |= newPin;
             if (kingSquare != -1 && newPin != 0 && (newPin & (1UL << kingSquare)) != 0) {
-                Debug.Log("new pin: " + newPin.ToString("X16"));
                 kingBetween |= calcMoveArrays.GetInBetweenInclusive(from, kingSquare);
             }
             queenBB &= queenBB - 1;
@@ -238,7 +232,6 @@ public class MoveGenerator {
 
             var move = CreateMove(from, to);
             if (Coordinate.RankFromIndex(to) == promotionRank) {
-                Debug.Log("Adding promotion move from: " + Coordinate.SquareNameFromIndex(from) + " to: " + Coordinate.SquareNameFromIndex(to));
                 move.SetFlag(Move.QueenPromotionFlag);
                 moves.Add(move);
                 move.SetFlag(Move.RookPromotionFlag);
@@ -297,7 +290,6 @@ public class MoveGenerator {
                 to = TrailingZeroCount(attacks);
                 var move = CreateMove(from, to, Move.CapturesFlag);
                 if (Coordinate.RankFromIndex(to) == promotionRank) {
-                    Debug.Log("Adding promotion captures move from: " + Coordinate.SquareNameFromIndex(from) + " to: " + Coordinate.SquareNameFromIndex(to));
                     move.SetFlag(Move.QueenPromotionCaptureFlag);
                     moves.Add(move);
                     move.SetFlag(Move.RookPromotionCaptureFlag);
@@ -348,9 +340,6 @@ public class MoveGenerator {
         int from = TrailingZeroCount(kingBB);
         ulong movesBB = calcMoveArrays.kingMovesBB[from] & ~friendlyPieces;
         if (check[whiteToMove ? 0 : 1]) {
-            Debug.Log("Moves: " + movesBB.ToString("X16"));
-            Debug.Log("chekcking pieces: " + checkingPieces.ToString("X16"));
-            Debug.Log("GetPinBB: " + (~GetPinBB(-1)).ToString("X16"));
             movesBB ^= checkingPieces & movesBB;
             movesBB &= ~GetPinBB(-1);
         }
@@ -420,7 +409,6 @@ public class MoveGenerator {
             }
 
             if ((pins & 1UL << from) != 0) {
-                Debug.Log("Knight at square: " + Coordinate.SquareNameFromIndex(from) + "is pinned");
                 movesBB = 0UL;
             }
 
@@ -452,7 +440,6 @@ public class MoveGenerator {
             }
 
             if ((pins & 1UL << from) != 0) {
-                Debug.Log("Rook at square: " + Coordinate.SquareNameFromIndex(from) + "is pinned");
                 movesBB &= Pinned(board.kingSquare[whiteToMove ? 0 : 1], from);
             }
 
@@ -500,7 +487,6 @@ public class MoveGenerator {
             }
 
             if ((pins & 1UL << from) != 0) {
-                Debug.Log("Bishop at square: " + Coordinate.SquareNameFromIndex(from) + "is pinned");
                 movesBB &= Pinned(board.kingSquare[whiteToMove ? 0 : 1], from);
             }
 
@@ -545,10 +531,7 @@ public class MoveGenerator {
             movesBB &= checkingPieces;
 
             if ((pins & 1UL << from) != 0) {
-                Debug.Log("Queen at square: " + Coordinate.SquareNameFromIndex(from) + "is pinned");
-                Debug.Log("Queen moves before pin: " + movesBB.ToString("X16"));
                 movesBB &= Pinned(board.kingSquare[whiteToMove ? 0 : 1], from);
-                Debug.Log("Queen moves after pin: " + movesBB.ToString("X16"));
             }
 
             while (movesBB != 0) {

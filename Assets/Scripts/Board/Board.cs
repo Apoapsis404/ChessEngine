@@ -31,18 +31,16 @@ public class Board {
 
     public CalculateMoveArrays calcMoveArrays;
 
-    public Board() {
+    public Board(string fen = FenUtility.StartPositionFEN) {
         Square = new int[64];
         kingSquare = new int[2];
         moveCount = 0;
         currentState = 0;
 
-        //Timing Calcs
-
-        InitializeBoard();
+        InitializeBoard(fen);
     }
 
-    void InitializeBoard(string fen = FenUtility.StartPositionFEN) {
+    public void InitializeBoard(string fen = FenUtility.StartPositionFEN) {
         LoadPosition(fen);
         bitBoard = new BitBoard(Square);
         stateHistory.Add(currentState);
