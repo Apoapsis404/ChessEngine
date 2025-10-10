@@ -191,4 +191,8 @@ public class CalculateMoveArrays : MonoBehaviour {
         return triangleInBetween[TriangularIndex(sq1, sq2)];
     }
 
+    public ulong GetInBetweenInclusive(int sq1, int sq2) {
+        return GetInBetween(sq1, sq2) | 1UL << sq1 | 1UL << sq2;
+    }
+
 }

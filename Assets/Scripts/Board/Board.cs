@@ -6,7 +6,6 @@ public class Board : MonoBehaviour {
     public int[] Square;
     public int[] kingSquare;
     public int moveCount;
-    public int plyCount;
     public bool whiteToMove;
 
     //GameState
@@ -16,6 +15,8 @@ public class Board : MonoBehaviour {
     //Rights Masks
     public const uint castlingRightsMask = 0b00001111;
     public const uint enPassantFileMask = 0b11110000;
+    public const uint capturedPieceMask = 0x0000FF00;
+    public const uint halfMoveClockMask = 0xFFFF0000;
 
 
     [HideInInspector]
@@ -151,19 +152,36 @@ public class Board : MonoBehaviour {
         if (!whiteToMove) {
             moveCount += 1;
         }
+
+        currentState |= (uint)(move.IsCapture() || Piece.PieceType(piece) == Piece.Pawn ? 0 : ((currentState & halfMoveClockMask) >> 16) + 1) << 16;
+
         whiteToMove = !whiteToMove;
         movesHistory.Add(move);
         stateHistory.Add(currentState);
         moveGen.GenerateMoves();
-        plyCount += 1;
         //RedrawBoard();
     }
 
     public void UnmakeMove() {
-        
+
     }
 
+    public Board Copy() {
+        Board newBoard = new() {
+            Square = (int[])Square.Clone(),
+            kingSquare = (int[])kingSquare.Clone(),
+            stateHistory = new List<uint>(stateHistory),
+            currentState = currentState,
+            bitBoard = bitBoard.Copy()
+        };
+        newBoard.moveGen = new MoveGenerator(newBoard);
+        newBoard.movesHistory = new List<Move>(movesHistory);
+        return newBoard;
+    }
 
+    public uint GetHalfMoveClock(uint currentState) {
+        return (currentState & halfMoveClockMask) >> 16;
+    }
 
 }
 

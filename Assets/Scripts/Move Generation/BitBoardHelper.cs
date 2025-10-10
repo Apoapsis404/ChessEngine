@@ -25,22 +25,6 @@ public class BitBoardHelper {
     public const ulong blackKingSideAttackMask = 0xF000000000000000;
     public const ulong blackQueenSideAttackMask = 0x1F000000000000;
 
-    public bool CalculateCastleRights(ulong emptyBB, ulong attackedBB, bool whiteToMove, bool kingSide) {
-        if (whiteToMove) {
-            if (kingSide) {
-                return (emptyBB & whiteKingSideEmptyMask) == whiteKingSideEmptyMask && (attackedBB & whiteKingSideAttackMask) == 0;
-            } else {
-                return (emptyBB & whiteQueenSideEmptyMask) == whiteQueenSideEmptyMask && (attackedBB & whiteQueenSideAttackMask) == 0;
-            }
-        } else {
-            if (kingSide) {
-                return (emptyBB & blackKingSideEmptyMask) == blackKingSideEmptyMask && (attackedBB & blackKingSideAttackMask) == 0;
-            } else {
-                return (emptyBB & blackQueenSideEmptyMask) == blackQueenSideEmptyMask && (attackedBB & blackQueenSideAttackMask) == 0;
-            }
-        }
-    }
-
     public static ulong InBetween(int sq1, int sq2) {
         const ulong m1 = ulong.MaxValue;
         const ulong a2a7 = 0x0001010101010100;

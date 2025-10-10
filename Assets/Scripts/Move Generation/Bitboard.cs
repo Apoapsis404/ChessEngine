@@ -118,7 +118,17 @@ public class BitBoard {
     }
 
     void UnmakeMove(Move move) {
-        
+
+    }
+
+    public BitBoard Copy() {
+        ulong[] newPieceBB = new ulong[15];
+        Array.Copy(pieceBB, newPieceBB, pieceBB.Length);
+        ulong newOccupiedBB = occupiedBB;
+        ulong newEmptyBB = emptyBB;
+        ulong[] newAttackedSquareBB = new ulong[2];
+        Array.Copy(AttackedSquareBB, newAttackedSquareBB, AttackedSquareBB.Length);
+        return new BitBoard(newPieceBB, newOccupiedBB, newEmptyBB, newAttackedSquareBB);
     }
 
 }

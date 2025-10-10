@@ -674,8 +674,8 @@ MonoBehaviour:
   stateHistory: 
   currentState: 0
   calcMoveArrays: {fileID: 1153787924}
-  readInCalcs: 0
-  saveToFile: 1
+  readInCalcs: 1
+  saveToFile: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

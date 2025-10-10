@@ -84,7 +84,9 @@ public class FenUtility {
             if (sections[3] != "-") {
                 enPassant = Coordinate.FileFromSquareName(sections[4]);
             }
+            uint halfMoveClock = uint.Parse(sections[4]);
             state = (enPassant << 4) | castling;
+            state |= halfMoveClock << 16;
             moveCount = int.Parse(sections[5]);
         }
     }

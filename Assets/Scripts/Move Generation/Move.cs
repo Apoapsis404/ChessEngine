@@ -58,6 +58,10 @@ public struct Move {
         moveValue |= (ushort)((from & 0x3f) << 6);
     }
 
+    public readonly int GetPiece() {
+        return (moveValue >> 8) & 0b1111;
+    }
+
     public readonly int GetFlags() {
         return (moveValue & flagMask) >> 12;
     }
@@ -77,5 +81,9 @@ public struct Move {
 
     public readonly bool IsPromotion() {
         return (GetFlags() & 0b1000) == 0b1000;
+    }
+
+    public override readonly string ToString() {
+        return "From: " + Coordinate.SquareNameFromIndex(GetFrom()) + ", To: " + Coordinate.SquareNameFromIndex(GetTo()) + ", Flags: " + GetFlags().ToString("X4");
     }
 }
