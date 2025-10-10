@@ -114,6 +114,9 @@ public class MoveGenerator {
             }
             bishopBB &= bishopBB - 1;
         }
+        if (kingSquare == -1) {
+            return pinBB;
+        }
         return (pinBB & kingBetween) | kingBetween;
     }
 
@@ -128,6 +131,9 @@ public class MoveGenerator {
                 kingBetween |= calcMoveArrays.GetInBetweenInclusive(from, kingSquare);
             }
             rookBB &= rookBB - 1;
+        }
+        if (kingSquare == -1) {
+            return pinBB;
         }
         return (pinBB & kingBetween) | kingBetween;
     }
@@ -145,6 +151,9 @@ public class MoveGenerator {
                 kingBetween |= calcMoveArrays.GetInBetweenInclusive(from, kingSquare);
             }
             queenBB &= queenBB - 1;
+        }
+        if (kingSquare == -1) {
+            return pinBB;
         }
         return (pinBB & kingBetween) | kingBetween;
     }
@@ -339,7 +348,10 @@ public class MoveGenerator {
         int from = TrailingZeroCount(kingBB);
         ulong movesBB = calcMoveArrays.kingMovesBB[from] & ~friendlyPieces;
         if (check[whiteToMove ? 0 : 1]) {
-            movesBB ^= checkingPieces;
+            Debug.Log("Moves: " + movesBB.ToString("X16"));
+            Debug.Log("chekcking pieces: " + checkingPieces.ToString("X16"));
+            Debug.Log("GetPinBB: " + (~GetPinBB(-1)).ToString("X16"));
+            movesBB ^= checkingPieces & movesBB;
             movesBB &= ~GetPinBB(-1);
         }
 

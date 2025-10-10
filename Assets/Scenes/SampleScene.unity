@@ -579,7 +579,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   boardUI: {fileID: 1715245893}
   calcMoveArrays: {fileID: 1153787924}
-  readInCalcs: 0
+  readInCalcs: 1
   saveToFile: 0
 --- !u!114 &1702676889
 MonoBehaviour:
