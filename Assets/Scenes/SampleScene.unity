@@ -582,7 +582,7 @@ MonoBehaviour:
   readInCalcs: 1
   saveToFile: 0
   customStartPos: 0
-  fen: 4N1k1/2R5/RpK5/P3qb2/r6N/2b2P2/2n4p/6n1 w - - 0 1
+  fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 '
 --- !u!114 &1702676889
 MonoBehaviour:
   m_ObjectHideFlags: 0

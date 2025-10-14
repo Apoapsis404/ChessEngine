@@ -10,11 +10,11 @@ public class HighlightTheme : ScriptableObject {
 
     [System.Serializable]
     public class HighlightSprite {
-        public Sprite redHighlight, blueHighlight, sourceHighlight;
+        public Sprite redHighlight, blueHighlight, sourceHighlight, attackingHighlight;
 
         public Sprite this[int i] {
             get {
-                return new Sprite[] { redHighlight, blueHighlight, sourceHighlight }[i];
+                return new Sprite[] { redHighlight, blueHighlight, sourceHighlight, attackingHighlight }[i];
             }
         }
     }

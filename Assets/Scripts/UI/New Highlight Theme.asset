@@ -16,3 +16,4 @@ MonoBehaviour:
     redHighlight: {fileID: -5382748915138882149, guid: a50cafd45fb763f4ba2dcb0d1efce544, type: 3}
     blueHighlight: {fileID: 6124920741474227367, guid: 4bcb507fce5034e4f86d4949ef709b43, type: 3}
     sourceHighlight: {fileID: -7873119457559075841, guid: e23970db8e891e34290093cd53bf62b2, type: 3}
+    attackingHighlight: {fileID: 3554396956787619456, guid: 16119fa09e1a14e468a2b89282da635e, type: 3}

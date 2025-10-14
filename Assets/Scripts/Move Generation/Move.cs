@@ -27,6 +27,7 @@ public struct Move {
     public const ushort toSquareMask = 0b0000000000111111;
     public const ushort fromSquareMask = 0b0000111111000000;
     public const ushort flagMask = 0b1111000000000000;
+    public const ushort promotionMask = 0b1011;
 
     public Move(ushort moveValue) {
         this.moveValue = moveValue;
@@ -81,6 +82,18 @@ public struct Move {
 
     public readonly bool IsPromotion() {
         return (GetFlags() & 0b1000) == 0b1000;
+    }
+
+    public readonly bool IsEnPassant() {
+        return IsFlag(EnPassantCaptureFlag);
+    }
+
+    public readonly bool IsCastle() {
+        return IsFlag(KingCasleFlag) || IsFlag(QueenCasleFlag);
+    }
+
+    public readonly int GetPromotion() {
+        return GetFlags() & promotionMask;
     }
 
     public override readonly string ToString() {

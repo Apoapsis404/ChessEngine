@@ -102,8 +102,7 @@ public class Board {
             Square[epPawnIdx] = Piece.None;
         }
         if (move.IsPromotion()) {
-            Debug.Log("Is promotion");
-            piece = whiteToMove ? Piece.WhiteQueen : Piece.BlackQueen;
+            piece = HandlePromotion(move);
         }
         bitBoard.MakeMove(move, piece, cpiece);
 
@@ -140,6 +139,16 @@ public class Board {
         stateHistory.Add(currentState);
         moveGen.GenerateMoves();
         //RedrawBoard();
+    }
+
+    int HandlePromotion(Move move) {
+        return move.GetPromotion() switch {
+            Move.QueenPromotionFlag => whiteToMove ? Piece.WhiteQueen : Piece.BlackQueen,
+            Move.RookPromotionFlag => whiteToMove ? Piece.WhiteRook : Piece.BlackRook,
+            Move.BishopPromotionFlag => whiteToMove ? Piece.WhiteBishop : Piece.BlackBishop,
+            Move.KnightPromotionFlag => whiteToMove ? Piece.WhiteKnight : Piece.BlackKnight,
+            _ => Piece.None,
+        };
     }
 
     public void UnmakeMove() {

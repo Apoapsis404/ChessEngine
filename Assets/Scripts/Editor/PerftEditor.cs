@@ -5,7 +5,8 @@ using UnityEngine;
 public class PerftEditor : Editor {
 
     private string depthStr = "Depth: ";
-    private string fenString = "FEN: ";
+    private string fenString = FenUtility.StartPositionFEN;
+    private string iterationsStr = "Iterations: ";
 
     public override void OnInspectorGUI() {
         base.OnInspectorGUI();
@@ -13,20 +14,17 @@ public class PerftEditor : Editor {
 
         if (perft.board == null) {
             EditorGUILayout.HelpBox("Perft needs game to be initialized. Start a game to initialize.", MessageType.Info);
-            return;
+            //return;
         }
 
         GUILayout.BeginVertical();
         GUILayout.Label("Perft Tests", EditorStyles.boldLabel);
 
-        fenString = EditorGUILayout.TextField(fenString);
-        if (fenString != FenUtility.StartPositionFEN) {
-            fenString = FenUtility.StartPositionFEN;
-        }
+        fenString = EditorGUILayout.TextField("FEN: ", fenString);
 
-        depthStr = EditorGUILayout.TextField(depthStr);
-        if (!int.TryParse(depthStr, out int depth) || depth < 0) {
-            depthStr = "0";
+        depthStr = EditorGUILayout.TextField("Depth: ", depthStr);
+        if (!int.TryParse(depthStr, out int depth) || depth < 1) {
+            depthStr = "1";
         }
 
         if (GUILayout.Button("Run Single Perft Test")) {
@@ -36,6 +34,19 @@ public class PerftEditor : Editor {
         if (GUILayout.Button("Run Perft Suite")) {
             perft.Suite(fenString, int.Parse(depthStr));
         }
+
+
+        GUILayout.Label("Speed Tests", EditorStyles.boldLabel);
+
+        iterationsStr = EditorGUILayout.TextField("Iterations: ", iterationsStr);
+        if (!int.TryParse(iterationsStr, out int iterations) || iterations < 1) {
+            iterationsStr = "1";
+        }
+
+        if (GUILayout.Button("Run Move Generation Speed Test")) {
+            perft.MoveGenerationSpeedTest(fenString, int.Parse(iterationsStr));
+        }
+
         GUILayout.EndVertical();
     }
 }

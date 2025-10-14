@@ -39,5 +39,6 @@ public class HighlightHelper {
         Rook = Piece.Rook,
         Queen = Piece.Queen,
         King = Piece.King,
+        Captures = 8
     };
 }

@@ -146,8 +146,13 @@ public class BoardUI : MonoBehaviour {
                 continue;
             }
 
+            /* if (pieceToMove == HighlightHelper.PieceToMove.Captures && !move.IsCapture()) {
+                continue;
+            } */
+
             highlightSquares[from] = 3;
             if (move.IsCapture()) {
+                highlightSquares[from] = 4;
                 highlightSquares[to] = 1;
             } else {
                 highlightSquares[to] = 2;

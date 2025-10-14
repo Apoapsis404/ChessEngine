@@ -23,6 +23,8 @@ public class MoveGenerator {
     public List<Move> GenerateMoves() {
         moves.Clear();
 
+        //Debug.Log("Current state: " + System.Convert.ToString(board.currentState, 2).PadLeft(32, '0'));
+
         if (board.GetHalfMoveClock(board.currentState) >= 100) {
             Debug.Log("50 move rule reached");
             return moves;
@@ -586,18 +588,18 @@ public class MoveGenerator {
         bool attacked = false;
         if (whiteToMove) {
             if (kingSide) {
-                attacked = (AttacksTo(occ, 5) | AttacksTo(occ, 6) | AttacksTo(occ, 7)) != 0;
+                attacked = ((AttacksTo(occ, 5) | AttacksTo(occ, 6) | AttacksTo(occ, 7)) & pieceBB[Piece.Black]) != 0;
                 return (occ & BitBoardHelper.whiteKingSideEmptyMask) == 0 && !attacked;
             } else {
-                attacked = (AttacksTo(occ, 0) | AttacksTo(occ, 1) | AttacksTo(occ, 2) | AttacksTo(occ, 3)) != 0;
+                attacked = ((AttacksTo(occ, 0) | AttacksTo(occ, 1) | AttacksTo(occ, 2) | AttacksTo(occ, 3)) & pieceBB[Piece.Black]) != 0;
                 return (occ & BitBoardHelper.whiteQueenSideEmptyMask) == 0 && !attacked;
             }
         } else {
             if (kingSide) {
-                attacked = (AttacksTo(occ, 61) | AttacksTo(occ, 62) | AttacksTo(occ, 63)) != 0;
+                attacked = ((AttacksTo(occ, 61) | AttacksTo(occ, 62) | AttacksTo(occ, 63)) & pieceBB[Piece.White]) != 0;
                 return (occ & BitBoardHelper.blackKingSideEmptyMask) == 0 && !attacked;
             } else {
-                attacked = (AttacksTo(occ, 56) | AttacksTo(occ, 57) | AttacksTo(occ, 58) | AttacksTo(occ, 59)) != 0;
+                attacked = ((AttacksTo(occ, 56) | AttacksTo(occ, 57) | AttacksTo(occ, 58) | AttacksTo(occ, 59)) & pieceBB[Piece.White]) != 0;
                 return (occ & BitBoardHelper.blackQueenSideEmptyMask) == 0 && !attacked;
             }
         }
