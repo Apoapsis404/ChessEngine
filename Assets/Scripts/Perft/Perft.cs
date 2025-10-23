@@ -44,7 +44,7 @@ public class Perft : MonoBehaviour {
             return PerftResultFromMoves(board.moveGen.moves);
         }
         PerftResult perftResult = new() { depth = depth, nodes = 0 };
-        foreach (Move move in board.moveGen.moves) {
+        foreach (Move move in board.moveGen.moves.moves) {
             Board newBoard = CopyMake(board, move);
             newBoard.moveGen.GenerateMoves();
             //perftResult += PerftResultFromMove(move);
@@ -60,7 +60,7 @@ public class Perft : MonoBehaviour {
         float now = Time.realtimeSinceStartup;
         for (int i = 0; i < iterations; i++) {
             board.moveGen.GenerateMoves();
-            nodes += board.moveGen.moves.Count;
+            nodes += board.moveGen.moves.numMoves;
         }
         Debug.Log("Generated " + nodes + " moves across " + iterations + " iterations.");
         Debug.Log("Move generation speed test took: " + (Time.realtimeSinceStartup - now).ToString() + " seconds!");
@@ -107,9 +107,9 @@ public class Perft : MonoBehaviour {
         return result;
     }
 
-    public PerftResult PerftResultFromMoves(List<Move> moves) {
-        PerftResult result = new PerftResult { nodes = moves.Count };
-        foreach (Move move in moves) {
+    public PerftResult PerftResultFromMoves(MoveGenerator.Generate moves) {
+        PerftResult result = new PerftResult { nodes = moves.numMoves };
+        foreach (Move move in moves.moves) {
             if (move.IsCapture()) result.Captures++;
             if (move.IsEnPassant()) result.EnPassants++;
             if (move.IsCastle()) result.Castles++;

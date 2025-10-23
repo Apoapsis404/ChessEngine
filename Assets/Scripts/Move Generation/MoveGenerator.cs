@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class MoveGenerator {
 
     Board board;
-    public List<Move> moves;
+    public Generate moves;
     bool whiteToMove;
     BitBoardHelper bitBoardHelper = new();
     CalculateMoveArrays calcMoveArrays;
@@ -14,15 +15,34 @@ public class MoveGenerator {
     public bool[] check = new bool[2];
     ulong pins;
 
+    public struct Generate {
+        public int retval;
+        public Move[] moves;
+        public int numMoves;
+
+        public void Add(Move move) {
+            if(numMoves >= 218) {
+                Debug.LogWarning("TOO MANY MOVES: " + numMoves.ToString());
+            }
+            moves[numMoves + 1] = move;
+            numMoves++;
+        }
+    } 
+
     public MoveGenerator(Board board) {
         this.board = board;
         calcMoveArrays = board.calcMoveArrays;
-        moves = new List<Move>();
+        moves = new() {
+            retval = 0,
+            moves = new Move[218],
+            numMoves = 0
+        };
     }
 
-    public List<Move> GenerateMoves() {
-        moves.Clear();
 
+    public Generate GenerateMoves() {
+        moves.moves = new Move[218];
+        moves.numMoves = 0;
         //Debug.Log("Current state: " + System.Convert.ToString(board.currentState, 2).PadLeft(32, '0'));
 
         if (board.GetHalfMoveClock(board.currentState) >= 100) {

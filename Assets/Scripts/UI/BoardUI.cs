@@ -138,7 +138,7 @@ public class BoardUI : MonoBehaviour {
     }
 
     void DrawMoveHighlights(MoveGenerator moveGen) {
-        foreach (Move move in moveGen.moves) {
+        foreach (Move move in moveGen.moves.moves) {
             int to = move.GetTo();
             int from = move.GetFrom();
 
