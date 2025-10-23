@@ -44,8 +44,8 @@ public class Perft : MonoBehaviour {
             return PerftResultFromMoves(board.moveGen.moves);
         }
         PerftResult perftResult = new() { depth = depth, nodes = 0 };
-        foreach (Move move in board.moveGen.moves.moves) {
-            Board newBoard = CopyMake(board, move);
+        for (int i = 0; i < board.moveGen.moves.numMoves; i++) {
+            Board newBoard = CopyMake(board, board.moveGen.moves.moves[i]);
             newBoard.moveGen.GenerateMoves();
             //perftResult += PerftResultFromMove(move);
             perftResult += PerftTest(depth - 1, newBoard);
