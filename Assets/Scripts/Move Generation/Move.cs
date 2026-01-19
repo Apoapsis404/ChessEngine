@@ -1,3 +1,4 @@
+using System;
 using Unity.Profiling.Memory;
 using UnityEngine;
 [System.Serializable]
@@ -97,6 +98,6 @@ public struct Move {
     }
 
     public override readonly string ToString() {
-        return "From: " + Coordinate.SquareNameFromIndex(GetFrom()) + ", To: " + Coordinate.SquareNameFromIndex(GetTo()) + ", Flags: " + GetFlags().ToString("X4");
+        return "From: " + Coordinate.SquareNameFromIndex(GetFrom()) + ", To: " + Coordinate.SquareNameFromIndex(GetTo()) + ", Flags: " + Convert.ToString(GetFlags(), 2).PadLeft(4, '0');
     }
 }

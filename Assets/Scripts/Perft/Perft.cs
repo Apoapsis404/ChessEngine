@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class Perft : MonoBehaviour {
 
     public Board board;
+    
+    [SerializeField]
     CalculateMoveArrays calcMoveArrays;
 
     void Awake() {
@@ -46,7 +49,7 @@ public class Perft : MonoBehaviour {
         PerftResult perftResult = new() { depth = depth, nodes = 0 };
         foreach (Move move in board.moveGen.moves) {
             Board newBoard = CopyMake(board, move);
-            newBoard.moveGen.GenerateMoves();
+            //newBoard.moveGen.GenerateMoves();
             //perftResult += PerftResultFromMove(move);
             perftResult += PerftTest(depth - 1, newBoard);
         }
@@ -109,7 +112,9 @@ public class Perft : MonoBehaviour {
 
     public PerftResult PerftResultFromMoves(List<Move> moves) {
         PerftResult result = new PerftResult { nodes = moves.Count };
+        Debug.Log(board.bitBoard.occupiedBB.ToString("X16"));
         foreach (Move move in moves) {
+            Debug.Log("Looking at move: " + move.ToString());
             if (move.IsCapture()) result.Captures++;
             if (move.IsEnPassant()) result.EnPassants++;
             if (move.IsCastle()) result.Castles++;

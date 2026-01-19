@@ -581,8 +581,8 @@ MonoBehaviour:
   calcMoveArrays: {fileID: 1153787924}
   readInCalcs: 1
   saveToFile: 0
-  customStartPos: 0
-  fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 '
+  customStartPos: 1
+  fen: r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1
 --- !u!114 &1702676889
 MonoBehaviour:
   m_ObjectHideFlags: 0

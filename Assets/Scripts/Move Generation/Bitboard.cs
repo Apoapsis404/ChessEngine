@@ -10,10 +10,14 @@ public class BitBoard {
 
 
     public BitBoard(int[] squares) {
+        UpdateBitBoard(squares);
+    }
+
+    public void UpdateBitBoard(int[] squares) {
         pieceBB = new ulong[15];
         GetPieceBitBoard(squares);
         GetOccupiedBitBoard();
-        GetEmptyBitBoard();
+        GetEmptyBitBoard(); 
     }
 
     public BitBoard(ulong[] pieceBB, ulong occupiedBB, ulong emptyBB, ulong[] AttackedSquareBB) {
